@@ -1,0 +1,1913 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>VINXA WEB — AI-Powered Real-Time Meeting Intelligence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+/* =====================================================
+   VINXA WEB — Combined Stylesheet
+   (style.css + dashboard.css + recording.css + responsive.css)
+   ===================================================== */
+
+/* ============ CSS VARIABLES ============ */
+:root {
+  --bg-primary: #0a0e1a;
+  --bg-secondary: #111827;
+  --bg-card: rgba(255, 255, 255, 0.04);
+  --bg-card-hover: rgba(255, 255, 255, 0.08);
+  --border: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.15);
+  --text-primary: #f8fafc;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+  --accent-blue: #3b82f6;
+  --accent-violet: #8b5cf6;
+  --accent-cyan: #06b6d4;
+  --gradient-primary: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
+  --gradient-text: linear-gradient(135deg, #60a5fa 0%, #a78bfa 50%, #22d3ee 100%);
+  --success: #10b981;
+  --warning: #f59e0b;
+  --danger: #ef4444;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.4);
+  --shadow-glow: 0 0 40px rgba(59, 130, 246, 0.3);
+  --font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: var(--font);
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(circle at 15% 15%, rgba(59, 130, 246, 0.12) 0%, transparent 40%),
+    radial-gradient(circle at 85% 30%, rgba(139, 92, 246, 0.12) 0%, transparent 40%),
+    radial-gradient(circle at 50% 90%, rgba(6, 182, 212, 0.08) 0%, transparent 40%);
+  pointer-events: none;
+  z-index: -1;
+}
+a { color: inherit; text-decoration: none; }
+button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+input, textarea, select { font-family: inherit; }
+img { max-width: 100%; display: block; }
+
+h1,h2,h3,h4,h5,h6 { line-height: 1.2; font-weight: 700; letter-spacing: -0.02em; }
+.gradient-text {
+  background: var(--gradient-text);
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* ============ BUTTONS ============ */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 12px 24px; border-radius: var(--radius-md);
+  font-weight: 600; font-size: 15px; transition: all 0.25s ease;
+  white-space: nowrap; border: 1px solid transparent;
+}
+.btn-primary { background: var(--gradient-primary); color: #fff; box-shadow: 0 4px 20px rgba(59, 130, 246, 0.35); }
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(59, 130, 246, 0.5); }
+.btn-secondary { background: var(--bg-card); color: var(--text-primary); border-color: var(--border-strong); backdrop-filter: blur(12px); }
+.btn-secondary:hover { background: var(--bg-card-hover); border-color: var(--accent-blue); }
+.btn-ghost { color: var(--text-secondary); padding: 10px 16px; }
+.btn-ghost:hover { color: var(--text-primary); background: var(--bg-card); }
+.btn-danger { background: rgba(239, 68, 68, 0.15); color: #fca5a5; border-color: rgba(239, 68, 68, 0.3); }
+.btn-danger:hover { background: rgba(239, 68, 68, 0.25); }
+.btn-sm { padding: 8px 16px; font-size: 13px; }
+.btn-lg { padding: 16px 32px; font-size: 17px; }
+.btn-icon { padding: 10px; border-radius: var(--radius-sm); }
+
+/* ============ CARDS ============ */
+.card {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); padding: 24px;
+  backdrop-filter: blur(16px); transition: all 0.3s ease;
+}
+.card:hover { border-color: var(--border-strong); }
+
+/* ============ NAVBAR ============ */
+.navbar { position: fixed; top: 0; left: 0; right: 0; z-index: 100; padding: 18px 0; transition: all 0.3s ease; }
+.navbar.scrolled {
+  background: rgba(10, 14, 26, 0.8); backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border); padding: 12px 0;
+}
+.navbar-inner {
+  max-width: 1240px; margin: 0 auto; padding: 0 24px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.logo { display: flex; align-items: center; gap: 10px; font-size: 22px; font-weight: 800; letter-spacing: -0.03em; }
+.logo-mark {
+  width: 36px; height: 36px; border-radius: 10px;
+  background: var(--gradient-primary); display: flex; align-items: center; justify-content: center;
+  box-shadow: var(--shadow-glow);
+}
+.nav-links { display: flex; align-items: center; gap: 8px; list-style: none; }
+.nav-links a { padding: 8px 16px; border-radius: var(--radius-sm); font-size: 15px; font-weight: 500; color: var(--text-secondary); transition: all 0.2s; }
+.nav-links a:hover { color: var(--text-primary); background: var(--bg-card); }
+.nav-actions { display: flex; align-items: center; gap: 12px; }
+.mobile-menu-btn { display: none; padding: 8px; }
+
+/* ============ HERO ============ */
+.hero {
+  padding: 160px 24px 80px; max-width: 1240px; margin: 0 auto;
+  display: grid; grid-template-columns: 1fr 1fr; gap: 60px;
+  align-items: center; min-height: 100vh;
+}
+.hero-content h1 { font-size: clamp(2.5rem, 5vw, 4rem); margin-bottom: 24px; line-height: 1.05; }
+.hero-content p { font-size: 19px; color: var(--text-secondary); margin-bottom: 36px; max-width: 540px; }
+.hero-badge {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 8px 16px; border-radius: 100px;
+  background: rgba(59, 130, 246, 0.1); border: 1px solid rgba(59, 130, 246, 0.25);
+  font-size: 13px; font-weight: 600; color: #93c5fd; margin-bottom: 28px;
+}
+.hero-badge .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--success); animation: pulse 2s infinite; }
+@keyframes pulse { 0%,100% { opacity: 1; transform: scale(1);} 50% { opacity: .5; transform: scale(1.3);} }
+.hero-buttons { display: flex; gap: 16px; flex-wrap: wrap; }
+.hero-visual { position: relative; height: 500px; display: flex; align-items: center; justify-content: center; }
+.hero-orb {
+  position: absolute; width: 320px; height: 320px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(59, 130, 246, 0.3), transparent 70%);
+  filter: blur(40px); animation: float 6s ease-in-out infinite;
+}
+@keyframes float { 0%,100% { transform: translateY(0);} 50% { transform: translateY(-20px);} }
+.mic-illustration {
+  position: relative; width: 180px; height: 180px; border-radius: 50%;
+  background: var(--gradient-primary); display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 0 80px rgba(59, 130, 246, 0.5); animation: float 4s ease-in-out infinite; z-index: 2;
+}
+.mic-illustration svg { width: 80px; height: 80px; color: #fff; }
+.waveform {
+  position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%);
+  display: flex; align-items: center; gap: 4px; height: 60px; z-index: 3;
+}
+.waveform .bar { width: 4px; border-radius: 2px; background: var(--gradient-primary); animation: wave 1.2s ease-in-out infinite; }
+.waveform .bar:nth-child(1){height:20px;animation-delay:0s}
+.waveform .bar:nth-child(2){height:40px;animation-delay:.1s}
+.waveform .bar:nth-child(3){height:30px;animation-delay:.2s}
+.waveform .bar:nth-child(4){height:50px;animation-delay:.3s}
+.waveform .bar:nth-child(5){height:35px;animation-delay:.4s}
+.waveform .bar:nth-child(6){height:45px;animation-delay:.5s}
+.waveform .bar:nth-child(7){height:25px;animation-delay:.6s}
+.waveform .bar:nth-child(8){height:40px;animation-delay:.7s}
+.waveform .bar:nth-child(9){height:30px;animation-delay:.8s}
+@keyframes wave { 0%,100% { transform: scaleY(1);} 50% { transform: scaleY(.4);} }
+.floating-card {
+  position: absolute; background: rgba(17, 24, 39, 0.9);
+  border: 1px solid var(--border-strong); border-radius: var(--radius-md);
+  padding: 14px 18px; backdrop-filter: blur(16px);
+  box-shadow: var(--shadow-md); z-index: 4; animation: float 5s ease-in-out infinite;
+}
+.floating-card.card-1 { top: 40px; left: 0; animation-delay: .5s; }
+.floating-card.card-2 { bottom: 60px; right: 0; animation-delay: 1.5s; }
+.floating-card .fc-title { font-size: 12px; color: var(--text-muted); margin-bottom: 4px; }
+.floating-card .fc-text { font-size: 13px; font-weight: 500; }
+
+/* ============ SECTIONS ============ */
+.section { max-width: 1240px; margin: 0 auto; padding: 100px 24px; }
+.section-header { text-align: center; margin-bottom: 60px; }
+.section-header .eyebrow {
+  display: inline-block; font-size: 13px; font-weight: 700;
+  letter-spacing: 0.1em; text-transform: uppercase; color: #60a5fa; margin-bottom: 16px;
+}
+.section-header h2 { font-size: clamp(2rem, 4vw, 3rem); margin-bottom: 16px; }
+.section-header p { font-size: 18px; color: var(--text-secondary); max-width: 600px; margin: 0 auto; }
+
+/* ============ FEATURES ============ */
+.features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; }
+.feature-card {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); padding: 32px 28px; backdrop-filter: blur(16px);
+  transition: all 0.3s ease; position: relative; overflow: hidden;
+}
+.feature-card::before {
+  content: ''; position: absolute; inset: 0;
+  background: radial-gradient(circle at top right, rgba(59, 130, 246, 0.1), transparent 60%);
+  opacity: 0; transition: opacity .3s;
+}
+.feature-card:hover { transform: translateY(-6px); border-color: var(--border-strong); box-shadow: var(--shadow-md); }
+.feature-card:hover::before { opacity: 1; }
+.feature-icon {
+  width: 52px; height: 52px; border-radius: var(--radius-md);
+  background: rgba(59, 130, 246, 0.12); border: 1px solid rgba(59, 130, 246, 0.25);
+  display: flex; align-items: center; justify-content: center;
+  margin-bottom: 20px; position: relative; z-index: 1;
+}
+.feature-icon svg { width: 26px; height: 26px; color: #60a5fa; }
+.feature-card h3 { font-size: 18px; margin-bottom: 10px; position: relative; z-index: 1; }
+.feature-card p { font-size: 14px; color: var(--text-secondary); position: relative; z-index: 1; }
+
+/* ============ HOW IT WORKS ============ */
+.steps-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 24px; position: relative; }
+.step-card { text-align: center; padding: 32px 20px; position: relative; }
+.step-number {
+  width: 56px; height: 56px; border-radius: 50%; background: var(--gradient-primary);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px; font-weight: 800; margin: 0 auto 20px; box-shadow: var(--shadow-glow);
+}
+.step-card h3 { font-size: 17px; margin-bottom: 8px; }
+.step-card p { font-size: 14px; color: var(--text-secondary); }
+
+/* ============ TESTIMONIALS ============ */
+.testimonials-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; }
+.testimonial-card {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); padding: 28px; backdrop-filter: blur(16px);
+}
+.testimonial-card .sample-badge {
+  display: inline-block; font-size: 11px; font-weight: 600;
+  padding: 4px 10px; border-radius: 100px;
+  background: rgba(245, 158, 11, 0.15); color: #fbbf24; margin-bottom: 16px;
+}
+.testimonial-card p { font-size: 15px; color: var(--text-secondary); margin-bottom: 20px; font-style: italic; }
+.testimonial-author { display: flex; align-items: center; gap: 12px; }
+.avatar {
+  width: 44px; height: 44px; border-radius: 50%; background: var(--gradient-primary);
+  display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 16px;
+}
+.testimonial-author .name { font-weight: 600; font-size: 14px; }
+.testimonial-author .role { font-size: 12px; color: var(--text-muted); }
+
+/* ============ CTA ============ */
+.cta-section { max-width: 1000px; margin: 0 auto; padding: 80px 24px; }
+.cta-box {
+  background: linear-gradient(135deg, rgba(59, 130, 246, 0.15), rgba(139, 92, 246, 0.15));
+  border: 1px solid var(--border-strong); border-radius: var(--radius-xl);
+  padding: 64px 40px; text-align: center; position: relative; overflow: hidden; backdrop-filter: blur(20px);
+}
+.cta-box h2 { font-size: clamp(1.8rem, 4vw, 2.8rem); margin-bottom: 16px; }
+.cta-box p { font-size: 18px; color: var(--text-secondary); margin-bottom: 32px; }
+
+/* ============ FOOTER ============ */
+.footer { border-top: 1px solid var(--border); padding: 60px 24px 30px; margin-top: 40px; }
+.footer-inner { max-width: 1240px; margin: 0 auto; }
+.footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 40px; margin-bottom: 48px; }
+.footer-col h4 { font-size: 14px; margin-bottom: 16px; color: var(--text-primary); }
+.footer-col ul { list-style: none; }
+.footer-col ul li { margin-bottom: 10px; }
+.footer-col ul li a { font-size: 14px; color: var(--text-secondary); transition: color .2s; }
+.footer-col ul li a:hover { color: var(--text-primary); }
+.footer-bottom {
+  border-top: 1px solid var(--border); padding-top: 24px;
+  display: flex; justify-content: space-between; align-items: center;
+  flex-wrap: wrap; gap: 16px; font-size: 13px; color: var(--text-muted);
+}
+
+/* ============ TOASTS ============ */
+.toast-container {
+  position: fixed; bottom: 24px; right: 24px; z-index: 9999;
+  display: flex; flex-direction: column; gap: 12px;
+}
+.toast {
+  display: flex; align-items: center; gap: 12px;
+  padding: 14px 20px; border-radius: var(--radius-md);
+  background: var(--bg-secondary); border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-md); font-size: 14px; font-weight: 500;
+  min-width: 260px; animation: slideIn .3s ease;
+}
+.toast.success { border-left: 3px solid var(--success); }
+.toast.error { border-left: 3px solid var(--danger); }
+.toast.info { border-left: 3px solid var(--accent-blue); }
+@keyframes slideIn { from { transform: translateX(100%); opacity: 0;} to { transform: translateX(0); opacity: 1;} }
+
+/* ============ MODAL ============ */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.7); backdrop-filter: blur(8px);
+  z-index: 1000; display: none; align-items: center; justify-content: center; padding: 24px;
+}
+.modal-overlay.active { display: flex; }
+.modal {
+  background: var(--bg-secondary); border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg); padding: 32px; max-width: 500px; width: 100%; box-shadow: var(--shadow-md);
+}
+.modal h3 { font-size: 20px; margin-bottom: 12px; }
+.modal p { color: var(--text-secondary); margin-bottom: 24px; font-size: 14px; }
+.modal-actions { display: flex; gap: 12px; justify-content: flex-end; }
+
+/* ============ AUTH ============ */
+.auth-page { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; }
+.auth-card {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: var(--radius-xl); padding: 48px 40px; max-width: 440px; width: 100%;
+  backdrop-filter: blur(24px); box-shadow: var(--shadow-md);
+}
+.auth-logo { text-align: center; margin-bottom: 32px; }
+.auth-card h1 { font-size: 26px; margin-bottom: 8px; text-align: center; }
+.auth-card .subtitle { text-align: center; color: var(--text-secondary); font-size: 14px; margin-bottom: 32px; }
+.form-group { margin-bottom: 20px; }
+.form-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 8px; color: var(--text-secondary); }
+.form-input {
+  width: 100%; padding: 12px 16px; border-radius: var(--radius-md);
+  background: rgba(255,255,255,0.04); border: 1px solid var(--border-strong);
+  color: var(--text-primary); font-size: 14px; transition: all .2s;
+}
+.form-input:focus { outline: none; border-color: var(--accent-blue); box-shadow: 0 0 0 3px rgba(59,130,246,0.15); }
+.form-input::placeholder { color: var(--text-muted); }
+.auth-footer { text-align: center; margin-top: 24px; font-size: 14px; color: var(--text-secondary); }
+.auth-footer a { color: #60a5fa; font-weight: 600; }
+.auth-footer a:hover { text-decoration: underline; }
+.prototype-notice {
+  background: rgba(245,158,11,0.1); border: 1px solid rgba(245,158,11,0.3);
+  border-radius: var(--radius-md); padding: 12px 16px;
+  font-size: 12px; color: #fbbf24; margin-bottom: 24px; text-align: center;
+}
+
+/* ============ UTILITIES ============ */
+.hidden { display: none !important; }
+.text-center { text-align: center; }
+.mt-1{margin-top:8px}.mt-2{margin-top:16px}.mt-3{margin-top:24px}.mt-4{margin-top:32px}
+.mb-1{margin-bottom:8px}.mb-2{margin-bottom:16px}.mb-3{margin-bottom:24px}
+.flex{display:flex}.items-center{align-items:center}.justify-between{justify-content:space-between}
+.gap-1{gap:8px}.gap-2{gap:16px}.gap-3{gap:24px}
+.text-sm{font-size:13px}.text-muted{color:var(--text-secondary)}
+.badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 100px; font-size: 12px; font-weight: 600; }
+.badge-blue { background: rgba(59,130,246,.15); color: #93c5fd; }
+.badge-green { background: rgba(16,185,129,.15); color: #6ee7b7; }
+.badge-amber { background: rgba(245,158,11,.15); color: #fbbf24; }
+.badge-red { background: rgba(239,68,68,.15); color: #fca5a5; }
+
+/* ============ APP SHELL ============ */
+.app-layout { display: flex; min-height: 100vh; }
+.sidebar {
+  width: 260px; background: rgba(17,24,39,0.6); border-right: 1px solid var(--border);
+  padding: 24px 16px; position: fixed; top: 0; bottom: 0; left: 0; z-index: 90;
+  display: flex; flex-direction: column; backdrop-filter: blur(20px); transition: transform .3s ease;
+}
+.sidebar-logo {
+  display: flex; align-items: center; gap: 10px; padding: 0 8px 24px;
+  border-bottom: 1px solid var(--border); margin-bottom: 24px;
+}
+.sidebar-nav { list-style: none; flex: 1; display: flex; flex-direction: column; gap: 4px; }
+.sidebar-nav li a {
+  display: flex; align-items: center; gap: 12px; padding: 11px 14px;
+  border-radius: var(--radius-md); font-size: 14px; font-weight: 500;
+  color: var(--text-secondary); transition: all .2s;
+}
+.sidebar-nav li a:hover { background: var(--bg-card-hover); color: var(--text-primary); }
+.sidebar-nav li a.active {
+  background: rgba(59,130,246,.15); color: #93c5fd; border: 1px solid rgba(59,130,246,.25);
+}
+.sidebar-nav li a svg { width: 18px; height: 18px; }
+.sidebar-footer { border-top: 1px solid var(--border); padding-top: 16px; margin-top: 16px; }
+.user-mini {
+  display: flex; align-items: center; gap: 10px; padding: 8px; border-radius: var(--radius-md);
+  cursor: pointer; transition: background .2s;
+}
+.user-mini:hover { background: var(--bg-card-hover); }
+.user-mini .avatar { width: 36px; height: 36px; font-size: 14px; }
+.user-mini .info { flex: 1; min-width: 0; }
+.user-mini .info .name { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.user-mini .info .role { font-size: 11px; color: var(--text-muted); }
+
+.main-content { flex: 1; margin-left: 260px; padding: 32px; min-height: 100vh; }
+.page-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 32px; flex-wrap: wrap; gap: 16px;
+}
+.page-header h1 { font-size: 28px; margin-bottom: 4px; }
+.page-header .page-subtitle { font-size: 14px; color: var(--text-secondary); }
+.mobile-header {
+  display: none; align-items: center; justify-content: space-between;
+  padding: 16px 20px; border-bottom: 1px solid var(--border);
+  background: rgba(17,24,39,0.8); backdrop-filter: blur(20px);
+  position: sticky; top: 0; z-index: 80;
+}
+.sidebar-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 85; }
+.sidebar-overlay.active { display: block; }
+
+/* ============ STATS ============ */
+.stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; margin-bottom: 32px; }
+.stat-card {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); padding: 22px; backdrop-filter: blur(16px);
+  position: relative; overflow: hidden; transition: all .3s;
+}
+.stat-card:hover { border-color: var(--border-strong); transform: translateY(-2px); }
+.stat-card .stat-icon { width: 44px; height: 44px; border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; margin-bottom: 16px; }
+.stat-card .stat-icon.blue { background: rgba(59,130,246,.15); color: #60a5fa; }
+.stat-card .stat-icon.violet { background: rgba(139,92,246,.15); color: #a78bfa; }
+.stat-card .stat-icon.green { background: rgba(16,185,129,.15); color: #34d399; }
+.stat-card .stat-icon.amber { background: rgba(245,158,11,.15); color: #fbbf24; }
+.stat-card .stat-icon svg { width: 22px; height: 22px; }
+.stat-card .stat-value { font-size: 32px; font-weight: 800; line-height: 1; margin-bottom: 4px; }
+.stat-card .stat-label { font-size: 13px; color: var(--text-secondary); }
+.stat-card .stat-trend { margin-top: 12px; font-size: 12px; display: flex; align-items: center; gap: 4px; }
+.stat-card .stat-trend.up { color: var(--success); }
+.stat-card .stat-trend.down { color: var(--danger); }
+
+/* ============ DASHBOARD GRID ============ */
+.dashboard-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 24px; margin-bottom: 24px; }
+.chart-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 24px; backdrop-filter: blur(16px); }
+.chart-card h3 { font-size: 16px; margin-bottom: 20px; display: flex; align-items: center; justify-content: space-between; }
+.chart-container { position: relative; height: 280px; }
+
+/* ============ RECENT / MEETING LIST ============ */
+.recent-meetings { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 24px; backdrop-filter: blur(16px); }
+.recent-meetings h3 { font-size: 16px; margin-bottom: 20px; display: flex; align-items: center; justify-content: space-between; }
+.meeting-list { display: flex; flex-direction: column; gap: 12px; }
+.meeting-item {
+  display: flex; align-items: center; gap: 14px; padding: 14px;
+  border-radius: var(--radius-md); background: rgba(255,255,255,.02);
+  border: 1px solid var(--border); transition: all .2s; cursor: pointer;
+}
+.meeting-item:hover { background: var(--bg-card-hover); border-color: var(--border-strong); }
+.meeting-item .meeting-avatar {
+  width: 42px; height: 42px; border-radius: var(--radius-md); background: rgba(59,130,246,.15);
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.meeting-item .meeting-avatar svg { width: 20px; height: 20px; color: #60a5fa; }
+.meeting-item .meeting-info { flex: 1; min-width: 0; }
+.meeting-item .meeting-info .title { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.meeting-item .meeting-info .meta { font-size: 12px; color: var(--text-muted); display: flex; gap: 12px; margin-top: 2px; }
+
+.empty-state { text-align: center; padding: 48px 24px; color: var(--text-secondary); }
+.empty-state svg { width: 48px; height: 48px; margin-bottom: 16px; opacity: .5; }
+.empty-state h3 { font-size: 16px; margin-bottom: 8px; color: var(--text-primary); }
+.empty-state p { font-size: 14px; margin-bottom: 20px; }
+
+/* ============ FILTERS ============ */
+.filter-bar { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 24px; align-items: center; }
+.search-box { flex: 1; min-width: 200px; position: relative; }
+.search-box svg { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; color: var(--text-muted); }
+.search-box input {
+  width: 100%; padding: 11px 16px 11px 44px; border-radius: var(--radius-md);
+  background: var(--bg-card); border: 1px solid var(--border-strong);
+  color: var(--text-primary); font-size: 14px;
+}
+.search-box input:focus { outline: none; border-color: var(--accent-blue); }
+.filter-select {
+  padding: 11px 16px; border-radius: var(--radius-md);
+  background: var(--bg-card); border: 1px solid var(--border-strong);
+  color: var(--text-primary); font-size: 14px; cursor: pointer;
+}
+.filter-select:focus { outline: none; border-color: var(--accent-blue); }
+
+/* ============ MEETINGS GRID ============ */
+.meetings-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
+.meeting-card {
+  background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-lg);
+  padding: 22px; backdrop-filter: blur(16px); transition: all .3s; display: flex; flex-direction: column;
+}
+.meeting-card:hover { border-color: var(--border-strong); transform: translateY(-3px); box-shadow: var(--shadow-md); }
+.meeting-card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 14px; }
+.meeting-card h3 { font-size: 16px; margin-bottom: 4px; }
+.meeting-card .meeting-date { font-size: 12px; color: var(--text-muted); }
+.meeting-card .meeting-summary {
+  font-size: 13px; color: var(--text-secondary); margin-bottom: 16px;
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; flex: 1;
+}
+.meeting-card-footer {
+  display: flex; justify-content: space-between; align-items: center;
+  padding-top: 14px; border-top: 1px solid var(--border); margin-top: auto;
+}
+.meeting-card-footer .stats { display: flex; gap: 14px; font-size: 12px; color: var(--text-muted); }
+.meeting-card-footer .stats span { display: flex; align-items: center; gap: 4px; }
+.meeting-card-footer .stats svg { width: 14px; height: 14px; }
+
+.card-menu { position: relative; }
+.card-menu-btn { padding: 6px; border-radius: var(--radius-sm); color: var(--text-muted); transition: all .2s; }
+.card-menu-btn:hover { background: var(--bg-card-hover); color: var(--text-primary); }
+.card-menu-dropdown {
+  position: absolute; right: 0; top: 100%; margin-top: 4px;
+  background: var(--bg-secondary); border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md); padding: 6px; min-width: 160px;
+  box-shadow: var(--shadow-md); z-index: 10; display: none;
+}
+.card-menu-dropdown.active { display: block; }
+.card-menu-dropdown button {
+  display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 12px;
+  border-radius: var(--radius-sm); font-size: 13px; color: var(--text-secondary);
+  text-align: left; transition: all .2s;
+}
+.card-menu-dropdown button:hover { background: var(--bg-card-hover); color: var(--text-primary); }
+.card-menu-dropdown button.danger:hover { background: rgba(239,68,68,.15); color: #fca5a5; }
+
+/* ============ SETTINGS ============ */
+.settings-section {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); padding: 28px; margin-bottom: 20px; backdrop-filter: blur(16px);
+}
+.settings-section h3 { font-size: 16px; margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
+.settings-section h3 svg { width: 18px; height: 18px; color: #60a5fa; }
+.setting-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 0; border-bottom: 1px solid var(--border); gap: 16px; flex-wrap: wrap;
+}
+.setting-row:last-child { border-bottom: none; }
+.setting-row .setting-info { flex: 1; min-width: 180px; }
+.setting-row .setting-info .setting-title { font-size: 14px; font-weight: 500; margin-bottom: 2px; }
+.setting-row .setting-info .setting-desc { font-size: 12px; color: var(--text-muted); }
+.toggle { position: relative; width: 46px; height: 26px; flex-shrink: 0; }
+.toggle input { opacity: 0; width: 0; height: 0; }
+.toggle-slider {
+  position: absolute; inset: 0; background: rgba(255,255,255,.1);
+  border-radius: 100px; cursor: pointer; transition: .3s;
+}
+.toggle-slider::before {
+  content: ''; position: absolute; width: 20px; height: 20px; left: 3px; top: 3px;
+  background: #fff; border-radius: 50%; transition: .3s;
+}
+.toggle input:checked + .toggle-slider { background: var(--gradient-primary); }
+.toggle input:checked + .toggle-slider::before { transform: translateX(20px); }
+
+/* ============ RECORDING ============ */
+.recording-layout { display: grid; grid-template-columns: 1fr 380px; gap: 24px; }
+.recording-main {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); padding: 32px; backdrop-filter: blur(16px);
+}
+.recording-mode-tabs {
+  display: flex; gap: 8px; margin-bottom: 28px;
+  background: rgba(255,255,255,.03); padding: 5px;
+  border-radius: var(--radius-md); border: 1px solid var(--border);
+}
+.mode-tab {
+  flex: 1; padding: 10px 16px; border-radius: var(--radius-sm);
+  font-size: 13px; font-weight: 600; color: var(--text-secondary);
+  transition: all .2s; display: flex; align-items: center; justify-content: center; gap: 8px;
+}
+.mode-tab svg { width: 16px; height: 16px; }
+.mode-tab.active { background: var(--bg-secondary); color: var(--text-primary); box-shadow: var(--shadow-sm); }
+.recording-visualizer {
+  height: 200px; background: rgba(0,0,0,.3); border-radius: var(--radius-lg);
+  border: 1px solid var(--border); display: flex; align-items: center; justify-content: center;
+  margin-bottom: 28px; position: relative; overflow: hidden;
+}
+.recording-visualizer canvas { width: 100%; height: 100%; }
+.recording-status {
+  position: absolute; top: 16px; left: 16px; display: flex; align-items: center; gap: 8px;
+  padding: 6px 14px; border-radius: 100px; background: rgba(0,0,0,.5);
+  font-size: 12px; font-weight: 600;
+}
+.recording-status .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--text-muted); }
+.recording-status.recording .dot { background: var(--danger); animation: pulse 1s infinite; }
+.recording-status.paused .dot { background: var(--warning); }
+.recording-timer {
+  position: absolute; top: 16px; right: 16px; font-family: 'Courier New', monospace;
+  font-size: 20px; font-weight: 700; background: rgba(0,0,0,.5);
+  padding: 6px 14px; border-radius: 100px; letter-spacing: .05em;
+}
+.recording-controls { display: flex; align-items: center; justify-content: center; gap: 16px; margin-bottom: 24px; }
+.rec-btn { width: 64px; height: 64px; border-radius: 50%; display: flex; align-items: center; justify-content: center; transition: all .2s; border: 2px solid transparent; }
+.rec-btn svg { width: 26px; height: 26px; }
+.rec-btn.primary { background: var(--gradient-primary); color: #fff; box-shadow: 0 4px 20px rgba(59,130,246,.4); }
+.rec-btn.primary:hover { transform: scale(1.05); }
+.rec-btn.primary.recording { background: var(--danger); box-shadow: 0 4px 20px rgba(239,68,68,.4); }
+.rec-btn.secondary { background: var(--bg-card); border-color: var(--border-strong); color: var(--text-primary); }
+.rec-btn.secondary:hover { background: var(--bg-card-hover); }
+.rec-btn.secondary:disabled { opacity: .4; cursor: not-allowed; }
+.audio-playback { background: rgba(0,0,0,.3); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 16px; margin-bottom: 16px; }
+.audio-playback audio { width: 100%; margin-bottom: 12px; }
+.playback-actions { display: flex; gap: 8px; }
+.highlight-btn { background: rgba(245,158,11,.15); color: #fbbf24; border: 1px solid rgba(245,158,11,.3); }
+.highlight-btn:hover { background: rgba(245,158,11,.25); }
+.highlight-list { display: flex; flex-direction: column; gap: 10px; }
+.highlight-item {
+  display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px;
+  border-radius: var(--radius-md); background: rgba(245,158,11,.08);
+  border: 1px solid rgba(245,158,11,.2); cursor: pointer; transition: all .2s;
+}
+.highlight-item:hover { background: rgba(245,158,11,.15); }
+.highlight-item .hl-time { font-family: 'Courier New', monospace; font-size: 12px; font-weight: 700; color: #fbbf24; flex-shrink: 0; padding-top: 2px; }
+.highlight-item .hl-text { font-size: 13px; color: var(--text-primary); flex: 1; }
+
+/* ============ TRANSCRIPT ============ */
+.transcript-panel {
+  background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-lg);
+  display: flex; flex-direction: column; height: calc(100vh - 180px);
+  backdrop-filter: blur(16px); overflow: hidden;
+}
+.transcript-header { padding: 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+.transcript-header h3 { font-size: 15px; display: flex; align-items: center; gap: 8px; }
+.transcript-tools { padding: 12px 20px; border-bottom: 1px solid var(--border); display: flex; gap: 8px; flex-wrap: wrap; }
+.transcript-tools .search-box { min-width: 120px; }
+.transcript-tools .search-box input { padding: 8px 12px 8px 34px; font-size: 13px; }
+.transcript-tools .search-box svg { width: 14px; height: 14px; left: 10px; }
+.speaker-select { padding: 8px 12px; border-radius: var(--radius-sm); background: var(--bg-card); border: 1px solid var(--border-strong); color: var(--text-primary); font-size: 13px; cursor: pointer; }
+.transcript-body { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+.transcript-entry { padding: 12px 16px; border-radius: var(--radius-md); background: rgba(255,255,255,.02); border: 1px solid var(--border); position: relative; transition: all .2s; }
+.transcript-entry:hover { border-color: var(--border-strong); }
+.transcript-entry .te-header { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; flex-wrap: wrap; }
+.transcript-entry .te-speaker { font-size: 12px; font-weight: 700; color: #60a5fa; background: rgba(59,130,246,.12); padding: 2px 10px; border-radius: 100px; }
+.transcript-entry .te-time { font-size: 11px; color: var(--text-muted); font-family: 'Courier New', monospace; }
+.transcript-entry .te-text { font-size: 14px; color: var(--text-primary); line-height: 1.6; }
+.transcript-entry .te-text[contenteditable="true"]:focus { outline: none; background: rgba(255,255,255,.04); border-radius: 6px; padding: 4px 6px; margin: -4px -6px; }
+.transcript-footer { padding: 16px 20px; border-top: 1px solid var(--border); display: flex; gap: 8px; flex-wrap: wrap; }
+.live-indicator { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--success); }
+.live-indicator .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--success); animation: pulse 1.5s infinite; }
+.api-warning { background: rgba(245,158,11,.1); border: 1px solid rgba(245,158,11,.3); border-radius: var(--radius-md); padding: 12px 16px; font-size: 12px; color: #fbbf24; margin: 12px 20px 0; }
+
+/* ============ NOTES ============ */
+.notes-layout { display: grid; grid-template-columns: 1fr 340px; gap: 24px; }
+.notes-main { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 32px; backdrop-filter: blur(16px); }
+.notes-toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 24px; padding-bottom: 20px; border-bottom: 1px solid var(--border); }
+.notes-section { margin-bottom: 28px; }
+.notes-section h3 { font-size: 15px; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; color: #60a5fa; }
+.notes-section .notes-content { font-size: 14px; line-height: 1.7; color: var(--text-secondary); }
+.notes-section .notes-content[contenteditable="true"]:focus { outline: none; background: rgba(255,255,255,.03); border-radius: var(--radius-sm); padding: 8px; margin: -8px; }
+.notes-section ul { list-style: none; padding-left: 0; }
+.notes-section ul li { padding: 8px 0 8px 24px; position: relative; font-size: 14px; color: var(--text-secondary); line-height: 1.6; }
+.notes-section ul li::before { content: ''; position: absolute; left: 4px; top: 15px; width: 6px; height: 6px; border-radius: 50%; background: var(--accent-blue); }
+.notes-sidebar .info-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 20px; backdrop-filter: blur(16px); margin-bottom: 16px; }
+.notes-sidebar .info-card h4 { font-size: 13px; color: var(--text-muted); text-transform: uppercase; letter-spacing: .05em; margin-bottom: 12px; }
+.info-row { display: flex; justify-content: space-between; padding: 8px 0; font-size: 13px; border-bottom: 1px solid var(--border); }
+.info-row:last-child { border-bottom: none; }
+.info-row .label { color: var(--text-secondary); }
+.info-row .value { font-weight: 600; }
+
+/* ============ CHAT ============ */
+.chat-container { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-lg); display: flex; flex-direction: column; height: calc(100vh - 200px); backdrop-filter: blur(16px); overflow: hidden; }
+.chat-messages { flex: 1; overflow-y: auto; padding: 24px; display: flex; flex-direction: column; gap: 16px; }
+.chat-message { display: flex; gap: 12px; max-width: 85%; }
+.chat-message.user { align-self: flex-end; flex-direction: row-reverse; }
+.chat-message .msg-avatar { width: 34px; height: 34px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; }
+.chat-message.user .msg-avatar { background: var(--gradient-primary); }
+.chat-message.bot .msg-avatar { background: rgba(139,92,246,.2); color: #a78bfa; }
+.chat-message .msg-bubble { padding: 12px 16px; border-radius: var(--radius-md); font-size: 14px; line-height: 1.6; }
+.chat-message.user .msg-bubble { background: var(--gradient-primary); border-bottom-right-radius: 4px; }
+.chat-message.bot .msg-bubble { background: rgba(255,255,255,.04); border: 1px solid var(--border); border-bottom-left-radius: 4px; }
+.chat-message .msg-bubble .sample-tag { display: inline-block; font-size: 10px; font-weight: 600; padding: 2px 8px; border-radius: 100px; background: rgba(245,158,11,.15); color: #fbbf24; margin-bottom: 6px; }
+.chat-input-area { padding: 16px 24px; border-top: 1px solid var(--border); display: flex; gap: 10px; }
+.chat-input-area input { flex: 1; padding: 12px 16px; border-radius: var(--radius-md); background: rgba(255,255,255,.04); border: 1px solid var(--border-strong); color: var(--text-primary); font-size: 14px; }
+.chat-input-area input:focus { outline: none; border-color: var(--accent-blue); }
+.suggested-questions { padding: 0 24px 16px; display: flex; gap: 8px; flex-wrap: wrap; }
+.suggested-q { padding: 6px 12px; border-radius: 100px; background: rgba(59,130,246,.1); border: 1px solid rgba(59,130,246,.25); font-size: 12px; color: #93c5fd; cursor: pointer; transition: all .2s; }
+.suggested-q:hover { background: rgba(59,130,246,.2); }
+
+/* ============ SHARE ============ */
+.share-page { max-width: 800px; margin: 0 auto; padding: 60px 24px; }
+.share-report { background: #fff; color: #1a1a1a; border-radius: var(--radius-lg); padding: 48px; box-shadow: var(--shadow-md); }
+.share-report h1 { color: #0a0e1a; margin-bottom: 8px; }
+.share-report .report-meta { color: #666; font-size: 13px; margin-bottom: 32px; padding-bottom: 20px; border-bottom: 1px solid #e5e5e5; }
+.share-report .report-section { margin-bottom: 28px; }
+.share-report .report-section h2 { font-size: 16px; color: #3b82f6; margin-bottom: 10px; text-transform: uppercase; letter-spacing: .05em; }
+.share-report .report-section p, .share-report .report-section li { color: #333; font-size: 14px; line-height: 1.7; }
+.share-report .report-section ul { padding-left: 20px; }
+.share-report .report-section li { margin-bottom: 6px; }
+
+@media print {
+  body { background: #fff; }
+  .sidebar, .mobile-header, .no-print, .navbar { display: none !important; }
+  .main-content { margin-left: 0; padding: 0; }
+  .share-report { box-shadow: none; padding: 0; }
+  .card, .notes-main { background: #fff; border: 1px solid #ddd; color: #000; }
+}
+
+/* ============ RESPONSIVE ============ */
+@media (max-width: 1024px) {
+  .hero { grid-template-columns: 1fr; gap: 40px; padding-top: 120px; text-align: center; }
+  .hero-content p, .hero-buttons { margin-left: auto; margin-right: auto; justify-content: center; }
+  .hero-visual { height: 400px; }
+  .dashboard-grid { grid-template-columns: 1fr; }
+  .recording-layout { grid-template-columns: 1fr; }
+  .transcript-panel { height: 500px; }
+  .notes-layout { grid-template-columns: 1fr; }
+  .footer-grid { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 768px) {
+  .nav-links { display: none; }
+  .nav-actions .btn-ghost { display: none; }
+  .mobile-menu-btn { display: block; }
+  .hero { padding-top: 100px; min-height: auto; }
+  .hero-visual { height: 320px; }
+  .mic-illustration { width: 140px; height: 140px; }
+  .mic-illustration svg { width: 60px; height: 60px; }
+  .floating-card.card-1 { top: 10px; }
+  .floating-card.card-2 { bottom: 20px; }
+  .section { padding: 60px 20px; }
+  .section-header { margin-bottom: 40px; }
+  .steps-grid { grid-template-columns: 1fr; }
+  .cta-box { padding: 40px 24px; }
+  .footer-grid { grid-template-columns: 1fr; gap: 28px; }
+  .sidebar { transform: translateX(-100%); }
+  .sidebar.open { transform: translateX(0); }
+  .main-content { margin-left: 0; padding: 20px; }
+  .mobile-header { display: flex; }
+  .sidebar-overlay.active { display: block; }
+  .page-header h1 { font-size: 22px; }
+  .stats-grid { grid-template-columns: 1fr 1fr; gap: 12px; }
+  .stat-card { padding: 16px; }
+  .stat-card .stat-value { font-size: 24px; }
+  .recording-main { padding: 20px; }
+  .recording-visualizer { height: 160px; }
+  .transcript-panel { height: 450px; }
+  .notes-main { padding: 20px; }
+  .share-report { padding: 28px 20px; }
+  .meetings-grid { grid-template-columns: 1fr; }
+  .modal { padding: 24px; }
+  .chat-container { height: calc(100vh - 260px); }
+}
+@media (max-width: 480px) {
+  .stats-grid { grid-template-columns: 1fr; }
+  .hero-buttons { flex-direction: column; width: 100%; }
+  .hero-buttons .btn { width: 100%; }
+  .auth-card { padding: 32px 24px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ============================================================
+     #app — SPA mount point. Each route injects its page here.
+     ============================================================ -->
+<div id="app"></div>
+
+<!-- ============================================================
+     ALL JAVASCRIPT MODULES
+     ============================================================ -->
+<script>
+/* ============================================================
+   js/storage.js — LocalStorage layer + sample data seeding
+   ============================================================ */
+const Storage = (() => {
+  const KEYS = { USER: 'vinxa_user', MEETINGS: 'vinxa_meetings', SETTINGS: 'vinxa_settings', SEEDED: 'vinxa_seeded' };
+
+  function get(key, fallback = null) {
+    try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; }
+    catch (e) { console.error('Storage read error:', e); return fallback; }
+  }
+  function set(key, value) {
+    try { localStorage.setItem(key, JSON.stringify(value)); return true; }
+    catch (e) { console.error('Storage write error:', e); return false; }
+  }
+  function remove(key) { localStorage.removeItem(key); }
+  function clearAll() { Object.values(KEYS).forEach(k => localStorage.removeItem(k)); }
+
+  function getUser() { return get(KEYS.USER, null); }
+  function setUser(user) { set(KEYS.USER, user); }
+  function logout() { remove(KEYS.USER); }
+  function isLoggedIn() { return !!getUser(); }
+
+  function getSettings() {
+    return get(KEYS.SETTINGS, { theme: 'dark', language: 'en-US', notifications: true, autoTranscribe: true, defaultMode: 'microphone' });
+  }
+  function saveSettings(s) { set(KEYS.SETTINGS, s); }
+
+  function getMeetings() { return get(KEYS.MEETINGS, []); }
+  function saveMeetings(m) { set(KEYS.MEETINGS, m); }
+  function getMeeting(id) { return getMeetings().find(m => m.id === id) || null; }
+  function addMeeting(m) { const arr = getMeetings(); arr.unshift(m); saveMeetings(arr); return m; }
+  function updateMeeting(id, updates) {
+    const arr = getMeetings(); const i = arr.findIndex(m => m.id === id);
+    if (i === -1) return null;
+    arr[i] = { ...arr[i], ...updates }; saveMeetings(arr); return arr[i];
+  }
+  function deleteMeeting(id) { saveMeetings(getMeetings().filter(m => m.id !== id)); }
+  function generateId() { return 'mtg_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8); }
+
+  function seedSampleData() {
+    if (get(KEYS.SEEDED)) return;
+    const now = Date.now(), day = 86400000;
+    const samples = [
+      {
+        id: generateId(),
+        title: 'Product Roadmap Q4 Planning',
+        date: new Date(now - day * 1).toISOString(),
+        duration: 2840,
+        summary: 'The team aligned on Q4 priorities focusing on AI transcription accuracy, mobile responsiveness, and enterprise SSO integration. Frontend work was assigned to the design team with a mid-quarter milestone. Pricing discussion concluded with a freemium-first approach.',
+        decisions: ['Adopt freemium-first pricing model with Pro tier at $12/month','Prioritize SSO integration for enterprise customers by November','Ship mobile-responsive dashboard before Q4 release'],
+        actionItems: [{ text: 'Finalize pricing page copy', owner: 'Priya', done: false },{ text: 'Design mobile dashboard mockups', owner: 'Arjun', done: true },{ text: 'Set up SSO test environment', owner: 'Meera', done: false },{ text: 'Prepare Q4 demo for investors', owner: 'Karan', done: false }],
+        followUps: ['What is our target conversion rate for the free tier?','Do we need legal review of the new pricing terms?','Which SSO provider should we integrate first?'],
+        keyPoints: ['Transcription accuracy is the top differentiator vs competitors','Users want browser-tab recording more than file upload','Enterprise pipeline has 3 warm leads expecting SSO'],
+        highlights: [{ time: 45, text: 'Pricing decision: freemium first' },{ time: 610, text: 'SSO is blocking enterprise deals' },{ time: 1820, text: 'Mobile dashboard must ship before Q4' }],
+        transcript: [
+          { speaker: 'Speaker 1', time: 0, text: 'Welcome everyone. Today we are aligning on the Q4 product roadmap and pricing strategy.' },
+          { speaker: 'Speaker 2', time: 12, text: 'Thanks. From user research, transcription accuracy is the single biggest factor for retention.' },
+          { speaker: 'Speaker 1', time: 45, text: 'Agreed. So let us lock in freemium-first pricing. Pro tier at twelve dollars a month.' },
+          { speaker: 'Speaker 3', time: 120, text: 'Enterprise deals are stalled because they need SSO. We should prioritize that.' },
+          { speaker: 'Speaker 2', time: 610, text: 'SSO is a hard blocker for all three of our enterprise pipeline leads right now.' },
+          { speaker: 'Speaker 1', time: 1820, text: 'Okay. Final decision: mobile-responsive dashboard must ship before the Q4 release.' }
+        ]
+      },
+      {
+        id: generateId(),
+        title: 'Frontend Sprint Review',
+        date: new Date(now - day * 3).toISOString(),
+        duration: 1920,
+        summary: 'Sprint review of the frontend work. The team demoed the new recording studio, live transcript panel, and shareable notes view. Two minor bugs were found in the audio waveform rendering on Safari. Next sprint focuses on analytics charts and settings.',
+        decisions: ['Ship recording studio to beta testers this week','Defer Safari waveform fix to next sprint','Adopt Chart.js for analytics dashboards'],
+        actionItems: [{ text: 'Fix Safari waveform bug', owner: 'Arjun', done: false },{ text: 'Write beta tester onboarding doc', owner: 'Priya', done: true },{ text: 'Integrate Chart.js analytics page', owner: 'Meera', done: false }],
+        followUps: ['How many beta testers do we have access to?','Do we need a fallback for browsers without Web Speech API?'],
+        keyPoints: ['Recording studio demo went well with stakeholders','Safari has issues with the animated waveform canvas','Beta testers will be seeded next Monday'],
+        highlights: [{ time: 200, text: 'Recording studio demo approved' },{ time: 900, text: 'Safari waveform bug found' }],
+        transcript: [
+          { speaker: 'Speaker 1', time: 0, text: 'Let us start the sprint review. Arjun, show us the recording studio.' },
+          { speaker: 'Speaker 2', time: 60, text: 'Here it is. Microphone and browser tab modes both work with MediaRecorder.' },
+          { speaker: 'Speaker 3', time: 200, text: 'The demo looks great. Stakeholders approved it.' },
+          { speaker: 'Speaker 2', time: 900, text: 'One issue: on Safari the waveform canvas renders slowly. We should fix next sprint.' }
+        ]
+      },
+      {
+        id: generateId(),
+        title: 'Weekly Team Sync',
+        date: new Date(now - day * 6).toISOString(),
+        duration: 1200,
+        summary: 'Standard weekly sync. Each team member shared blockers and progress. Priya is unblocked on the pricing page. Meera needs help with API integration for the AI notes demo. Karan is preparing the SIH pitch deck.',
+        decisions: ['Use sample-data generator for the SIH demo instead of live AI API','Add a clear sample-mode badge across all AI features'],
+        actionItems: [{ text: 'Prepare SIH pitch deck', owner: 'Karan', done: false },{ text: 'Add sample-mode badges to notes UI', owner: 'Priya', done: false },{ text: 'Review recording permissions UX', owner: 'Meera', done: true }],
+        followUps: ['Should we schedule a dry-run demo before SIH?'],
+        keyPoints: ['SIH demo will use sample data with clear labels','Permission UX reviewed and approved'],
+        highlights: [],
+        transcript: [
+          { speaker: 'Speaker 1', time: 0, text: 'Quick weekly sync. What is everyone working on?' },
+          { speaker: 'Speaker 2', time: 30, text: 'Pricing page is unblocked. I will have it ready by Thursday.' },
+          { speaker: 'Speaker 3', time: 200, text: 'I need help with the AI notes integration for the demo.' },
+          { speaker: 'Speaker 1', time: 500, text: 'For SIH, let us use a sample-data generator and clearly label it. No fake AI.' }
+        ]
+      }
+    ];
+    saveMeetings(samples);
+    set(KEYS.SEEDED, true);
+  }
+  seedSampleData();
+
+  return { KEYS, get, set, remove, clearAll, getUser, setUser, logout, isLoggedIn,
+    getSettings, saveSettings, getMeetings, saveMeetings, getMeeting, addMeeting, updateMeeting, deleteMeeting, generateId, seedSampleData };
+})();
+
+/* ============================================================
+   js/app.js — Shared UI helpers (toasts, modals, formatting)
+   ============================================================ */
+function showToast(message, type = 'info', duration = 3000) {
+  let container = document.querySelector('.toast-container');
+  if (!container) { container = document.createElement('div'); container.className = 'toast-container'; document.body.appendChild(container); }
+  const toast = document.createElement('div');
+  toast.className = `toast ${type}`;
+  const icons = {
+    success: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2" stroke-linecap="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>',
+    error: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>',
+    info: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>'
+  };
+  toast.innerHTML = (icons[type] || icons.info) + `<span>${message}</span>`;
+  container.appendChild(toast);
+  setTimeout(() => { toast.style.animation = 'slideIn 0.3s ease reverse'; setTimeout(() => toast.remove(), 300); }, duration);
+}
+
+function confirmModal(title, message, onConfirm) {
+  const overlay = document.createElement('div');
+  overlay.className = 'modal-overlay active';
+  overlay.innerHTML = `<div class="modal"><h3>${title}</h3><p>${message}</p><div class="modal-actions"><button class="btn btn-secondary" data-action="cancel">Cancel</button><button class="btn btn-danger" data-action="confirm">Confirm</button></div></div>`;
+  document.body.appendChild(overlay);
+  overlay.querySelector('[data-action="cancel"]').onclick = () => overlay.remove();
+  overlay.querySelector('[data-action="confirm"]').onclick = () => { overlay.remove(); if (onConfirm) onConfirm(); };
+}
+
+function promptModal(title, defaultValue, onConfirm) {
+  const overlay = document.createElement('div');
+  overlay.className = 'modal-overlay active';
+  overlay.innerHTML = `<div class="modal"><h3>${title}</h3><input type="text" class="form-input" id="promptInput" value="${defaultValue || ''}" style="margin-bottom:16px" /><div class="modal-actions"><button class="btn btn-secondary" data-action="cancel">Cancel</button><button class="btn btn-primary" data-action="confirm">OK</button></div></div>`;
+  document.body.appendChild(overlay);
+  const input = overlay.querySelector('#promptInput'); input.focus(); input.select();
+  overlay.querySelector('[data-action="cancel"]').onclick = () => overlay.remove();
+  overlay.querySelector('[data-action="confirm"]').onclick = () => { const val = input.value.trim(); overlay.remove(); if (onConfirm) onConfirm(val); };
+  input.addEventListener('keydown', e => { if (e.key === 'Enter') overlay.querySelector('[data-action="confirm"]').click(); });
+}
+
+function formatDuration(seconds) {
+  const s = Math.floor(seconds || 0);
+  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+  if (h > 0) return `${h}:${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`;
+  return `${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`;
+}
+function formatDate(iso) {
+  const d = new Date(iso); if (isNaN(d)) return 'Unknown';
+  return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+}
+function formatDateTime(iso) {
+  const d = new Date(iso); if (isNaN(d)) return 'Unknown';
+  return d.toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+}
+function timeAgo(iso) {
+  const diff = Date.now() - new Date(iso).getTime();
+  const mins = Math.floor(diff / 60000);
+  if (mins < 1) return 'Just now';
+  if (mins < 60) return `${mins}m ago`;
+  const hrs = Math.floor(mins / 60); if (hrs < 24) return `${hrs}h ago`;
+  const days = Math.floor(hrs / 24); if (days < 7) return `${days}d ago`;
+  return formatDate(iso);
+}
+function downloadFile(filename, content, mime = 'text/plain') {
+  const blob = new Blob([content], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+}
+async function copyToClipboard(text) {
+  try { await navigator.clipboard.writeText(text); showToast('Copied to clipboard', 'success'); return true; }
+  catch (e) {
+    const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); showToast('Copied to clipboard', 'success'); return true; }
+    catch (err) { showToast('Copy failed', 'error'); return false; }
+    finally { document.body.removeChild(ta); }
+  }
+}
+function requireAuth() {
+  if (!Storage.isLoggedIn()) { window.location.hash = '#/login'; return false; }
+  return true;
+}
+function renderUserMini() {
+  const el = document.querySelector('.user-mini');
+  if (!el) return;
+  const user = Storage.getUser();
+  if (user) {
+    el.innerHTML = `<div class="avatar">${(user.name || user.email || 'U')[0].toUpperCase()}</div><div class="info"><div class="name">${user.name || 'User'}</div><div class="role">${user.email || ''}</div></div>`;
+  }
+}
+function escapeHtml(s) {
+  return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+/* ============================================================
+   Sidebar markup builder (reused by every authed page)
+   ============================================================ */
+function sidebarHTML(active) {
+  const nav = [
+    { id: 'dashboard', label: 'Overview', icon: '<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>' },
+    { id: 'recording', label: 'New Recording', icon: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3" fill="currentColor"/>' },
+    { id: 'meetings', label: 'All Meetings', icon: '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>' },
+    { id: 'notes', label: 'AI Notes', icon: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>' },
+    { id: 'highlights', label: 'Highlights', icon: '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>' },
+    { id: 'analytics', label: 'Analytics', icon: '<line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>' },
+    { id: 'settings', label: 'Settings', icon: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>' }
+  ];
+  return `
+  <div class="mobile-header">
+    <button data-sidebar-toggle style="color:var(--text-primary)"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
+    <span class="logo"><span>VINXA<span class="gradient-text">WEB</span></span></span><span></span>
+  </div>
+  <div class="app-layout">
+    <aside class="sidebar">
+      <div class="sidebar-logo">
+        <a href="#/" class="logo">
+          <div class="logo-mark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg></div>
+          <span style="font-size:18px">VINXA<span class="gradient-text">WEB</span></span>
+        </a>
+      </div>
+      <ul class="sidebar-nav">
+        ${nav.map(n => `<li><a href="#/${n.id}" class="${active === n.id ? 'active' : ''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">${n.icon}</svg>${n.label}</a></li>`).join('')}
+      </ul>
+      <div class="sidebar-footer">
+        <div class="user-mini"></div>
+        <button class="btn btn-ghost" data-logout style="width:100%;justify-content:flex-start;margin-top:8px">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          Sign Out
+        </button>
+      </div>
+    </aside>
+    <main class="main-content" id="mainContent"></main>
+  </div>`;
+}
+
+function setupShell() {
+  const sidebar = document.querySelector('.sidebar');
+  const overlay = document.querySelector('.sidebar-overlay');
+  const toggleBtn = document.querySelector('[data-sidebar-toggle]');
+  if (!sidebar) return;
+  if (!overlay) { const o = document.createElement('div'); o.className = 'sidebar-overlay'; document.body.appendChild(o); o.addEventListener('click', close); }
+  else overlay.addEventListener('click', close);
+  if (toggleBtn) toggleBtn.addEventListener('click', () => {
+    sidebar.classList.toggle('open');
+    document.querySelector('.sidebar-overlay').classList.toggle('active', sidebar.classList.contains('open'));
+  });
+  function close() { sidebar.classList.remove('open'); const o = document.querySelector('.sidebar-overlay'); if (o) o.classList.remove('active'); }
+  renderUserMini();
+  document.querySelectorAll('[data-logout]').forEach(btn => btn.addEventListener('click', () => {
+    confirmModal('Sign out?', 'You will be signed out of the demo session.', () => { Storage.logout(); window.location.hash = '#/'; });
+  }));
+}
+
+/* ============================================================
+   PAGE RENDERERS
+   Each returns an HTML string for #mainContent (or #app for
+   landing/auth). Initialization is done in initPageX().
+   ============================================================ */
+
+/* ---------- LANDING ---------- */
+function renderLanding() {
+  return `
+  <nav class="navbar" id="landingNav">
+    <div class="navbar-inner">
+      <a href="#/" class="logo">
+        <div class="logo-mark"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg></div>
+        <span>VINXA<span class="gradient-text">WEB</span></span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="#/">Home</a></li>
+        <li><a href="#/#features">Features</a></li>
+        <li><a href="#/#how">How It Works</a></li>
+        <li><a href="#/#about">About</a></li>
+      </ul>
+      <div class="nav-actions">
+        <a href="#/login" class="btn btn-ghost">Sign In</a>
+        <a href="#/signup" class="btn btn-primary btn-sm">Get Started</a>
+        <button class="mobile-menu-btn" aria-label="Menu"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
+      </div>
+    </div>
+  </nav>
+  <section class="hero" id="home">
+    <div class="hero-content">
+      <div class="hero-badge"><span class="dot"></span>AI-Powered Meeting Intelligence</div>
+      <h1>Turn Every Meeting Into <span class="gradient-text">Meaningful Progress.</span></h1>
+      <p>Capture conversations, transcribe discussions in real time, and generate intelligent meeting notes with AI.</p>
+      <div class="hero-buttons">
+        <a href="#/recording" class="btn btn-primary btn-lg"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>Start Recording</a>
+        <a href="#/#features" class="btn btn-secondary btn-lg">Explore Features</a>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="hero-orb"></div>
+      <div class="mic-illustration"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg></div>
+      <div class="waveform"><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div></div>
+      <div class="floating-card card-1"><div class="fc-title">Speaker 1 · 00:12</div><div class="fc-text">"We have completed the frontend."</div></div>
+      <div class="floating-card card-2"><div class="fc-title">AI Summary</div><div class="fc-text">3 action items extracted ✨</div></div>
+    </div>
+  </section>
+  <section class="section" id="features">
+    <div class="section-header"><span class="eyebrow">Features</span><h2>Everything your meetings need.</h2><p>A complete AI meeting intelligence toolkit — from live transcription to shareable notes.</p></div>
+    <div class="features-grid">
+      ${[
+        ['Real-Time Transcription','Live speech-to-text powered by the Web Speech API with timestamps and speaker labels.','<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/>'],
+        ['AI Meeting Summary','Executive summaries and key discussion points generated from your transcripts (sample mode).','<path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>'],
+        ['Speaker Identification','Manual speaker selection lets you tag who said what for accurate meeting records.','<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>'],
+        ['Smart Action Items','Turn decisions into trackable tasks with owners and completion status.','<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>'],
+        ['Meeting History','All your meetings stored locally with search, filters, and full transcripts.','<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>'],
+        ['Shareable Notes','Generate read-only share links and printable reports from any meeting.','<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>'],
+        ['Multilingual Support','Web Speech API supports multiple languages — switch in settings.','<circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>'],
+        ['Live Highlights','Mark key moments during recording and jump back to them instantly.','<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>']
+      ].map(([t,d,icon]) => `<div class="feature-card"><div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">${icon}</svg></div><h3>${t}</h3><p>${d}</p></div>`).join('')}
+    </div>
+  </section>
+  <section class="section" id="how">
+    <div class="section-header"><span class="eyebrow">How It Works</span><h2>From conversation to clarity in 5 steps.</h2></div>
+    <div class="steps-grid">
+      ${[['1','Start Recording','Choose microphone or browser-tab audio capture.'],['2','Capture Conversations','Record with pause/resume and live waveform.'],['3','Generate Transcripts','Live transcription with speaker labels & timestamps.'],['4','Create AI Notes','Summaries, decisions, and action items (sample mode).'],['5','Share Results','Export as TXT/PDF or generate a preview link.']].map(([n,t,d]) => `<div class="step-card"><div class="step-number">${n}</div><h3>${t}</h3><p>${d}</p></div>`).join('')}
+    </div>
+  </section>
+  <section class="section">
+    <div class="section-header"><span class="eyebrow">Testimonials</span><h2>What teams are saying.</h2><p>Sample testimonials for demonstration purposes.</p></div>
+    <div class="testimonials-grid">
+      <div class="testimonial-card"><span class="sample-badge">SAMPLE CONTENT</span><p>"VINXA cut our meeting follow-up time from 40 minutes to 5. The AI notes are shockingly good."</p><div class="testimonial-author"><div class="avatar">A</div><div><div class="name">Ananya S.</div><div class="role">Product Lead</div></div></div></div>
+      <div class="testimonial-card"><span class="sample-badge">SAMPLE CONTENT</span><p>"Live transcription with speaker labels feels like magic. Our remote team finally stays aligned."</p><div class="testimonial-author"><div class="avatar">R</div><div><div class="name">Rahul M.</div><div class="role">Engineering Manager</div></div></div></div>
+      <div class="testimonial-card"><span class="sample-badge">SAMPLE CONTENT</span><p>"The shareable notes page is brilliant for client-facing calls. Clean, professional, and instant."</p><div class="testimonial-author"><div class="avatar">P</div><div><div class="name">Priya K.</div><div class="role">Consultant</div></div></div></div>
+    </div>
+  </section>
+  <section class="cta-section" id="about">
+    <div class="cta-box">
+      <h2>Ready to make your meetings smarter?</h2>
+      <p>Start capturing, transcribing, and summarizing in minutes.</p>
+      <div class="hero-buttons" style="justify-content:center"><a href="#/signup" class="btn btn-primary btn-lg">Get Started Free</a><a href="#/login" class="btn btn-secondary btn-lg">Sign In</a></div>
+    </div>
+  </section>
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <a href="#/" class="logo" style="margin-bottom:16px"><div class="logo-mark"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg></div><span>VINXA<span class="gradient-text">WEB</span></span></a>
+          <p style="font-size:14px;color:var(--text-secondary);max-width:280px">AI-powered real-time meeting intelligence. Your meetings. Smarter. Instantly.</p>
+        </div>
+        <div class="footer-col"><h4>Product</h4><ul><li><a href="#/#features">Features</a></li><li><a href="#/#how">How It Works</a></li><li><a href="#/dashboard">Dashboard</a></li></ul></div>
+        <div class="footer-col"><h4>Account</h4><ul><li><a href="#/login">Sign In</a></li><li><a href="#/signup">Sign Up</a></li><li><a href="#/settings">Settings</a></li></ul></div>
+        <div class="footer-col"><h4>Legal</h4><ul><li><a href="#">Privacy</a></li><li><a href="#">Terms</a></li><li><a href="#">Prototype Notice</a></li></ul></div>
+      </div>
+      <div class="footer-bottom"><span>© 2024 VINXA WEB. Frontend prototype for SIH demo.</span><span>Built with HTML, CSS & Vanilla JS</span></div>
+    </div>
+  </footer>`;
+}
+function initLanding() {
+  const navbar = document.getElementById('landingNav');
+  window.addEventListener('scroll', () => { if (navbar) navbar.classList.toggle('scrolled', window.scrollY > 20); });
+  const mmBtn = document.querySelector('.mobile-menu-btn'), links = document.querySelector('.nav-links');
+  if (mmBtn && links) mmBtn.addEventListener('click', () => {
+    if (links.style.display === 'flex') links.style.display = '';
+    else { links.style.display = 'flex'; links.style.position = 'absolute'; links.style.top = '100%'; links.style.left = '0'; links.style.right = '0'; links.style.flexDirection = 'column'; links.style.background = 'rgba(10,14,26,0.95)'; links.style.padding = '16px'; links.style.backdropFilter = 'blur(20px)'; links.style.borderBottom = '1px solid rgba(255,255,255,0.1)'; }
+  });
+}
+
+/* ---------- AUTH ---------- */
+function renderLogin() {
+  return `<div class="auth-page"><div class="auth-card">
+    <div class="auth-logo"><a href="#/" class="logo" style="justify-content:center"><div class="logo-mark"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg></div><span>VINXA<span class="gradient-text">WEB</span></span></a></div>
+    <div class="prototype-notice">⚠️ Prototype authentication. Any email/password works. Not secure for production.</div>
+    <h1>Welcome back</h1><p class="subtitle">Sign in to your meeting workspace</p>
+    <form id="loginForm">
+      <div class="form-group"><label for="email">Email</label><input type="email" id="email" class="form-input" placeholder="you@company.com" required></div>
+      <div class="form-group"><label for="password">Password</label><input type="password" id="password" class="form-input" placeholder="••••••••" required></div>
+      <button type="submit" class="btn btn-primary" style="width:100%;margin-top:8px">Sign In</button>
+    </form>
+    <div class="auth-footer">Don't have an account? <a href="#/signup">Sign up</a></div>
+    <div class="auth-footer" style="margin-top:8px"><a href="#/forgot" style="font-size:13px;color:var(--text-muted)">Forgot password?</a></div>
+  </div></div>`;
+}
+function initLogin() {
+  const form = document.getElementById('loginForm');
+  if (!form) return;
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    const email = document.getElementById('email').value.trim();
+    const password = document.getElementById('password').value;
+    if (!email || !password) return showToast('Please fill in all fields', 'error');
+    Storage.setUser({ email, name: email.split('@')[0], createdAt: Date.now() });
+    showToast('Signed in (prototype mode)', 'success');
+    setTimeout(() => { window.location.hash = '#/dashboard'; }, 400);
+  });
+}
+function renderSignup() {
+  return `<div class="auth-page"><div class="auth-card">
+    <div class="auth-logo"><a href="#/" class="logo" style="justify-content:center"><div class="logo-mark"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg></div><span>VINXA<span class="gradient-text">WEB</span></span></a></div>
+    <div class="prototype-notice">⚠️ Prototype sign-up. Details are stored in LocalStorage only.</div>
+    <h1>Create account</h1><p class="subtitle">Start turning meetings into progress</p>
+    <form id="signupForm">
+      <div class="form-group"><label for="name">Full Name</label><input type="text" id="name" class="form-input" placeholder="Jane Doe" required></div>
+      <div class="form-group"><label for="email">Email</label><input type="email" id="email" class="form-input" placeholder="you@company.com" required></div>
+      <div class="form-group"><label for="password">Password</label><input type="password" id="password" class="form-input" placeholder="Create a password" required></div>
+      <button type="submit" class="btn btn-primary" style="width:100%;margin-top:8px">Create Account</button>
+    </form>
+    <div class="auth-footer">Already have an account? <a href="#/login">Sign in</a></div>
+  </div></div>`;
+}
+function initSignup() {
+  const form = document.getElementById('signupForm');
+  if (!form) return;
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    const name = document.getElementById('name').value.trim();
+    const email = document.getElementById('email').value.trim();
+    const password = document.getElementById('password').value;
+    if (!name || !email || !password) return showToast('Please fill in all fields', 'error');
+    Storage.setUser({ name, email, createdAt: Date.now() });
+    showToast('Account created (prototype mode)', 'success');
+    setTimeout(() => { window.location.hash = '#/dashboard'; }, 500);
+  });
+}
+function renderForgot() {
+  return `<div class="auth-page"><div class="auth-card">
+    <div class="auth-logo"><a href="#/" class="logo" style="justify-content:center"><div class="logo-mark"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg></div><span>VINXA<span class="gradient-text">WEB</span></span></a></div>
+    <h1>Reset password</h1><p class="subtitle">Enter your email to receive a reset link</p>
+    <div class="prototype-notice">Prototype only — no email will actually be sent.</div>
+    <form id="forgotForm"><div class="form-group"><label for="email">Email</label><input type="email" id="email" class="form-input" placeholder="you@company.com" required></div>
+    <button type="submit" class="btn btn-primary" style="width:100%">Send Reset Link</button></form>
+    <div class="auth-footer"><a href="#/login">← Back to sign in</a></div>
+  </div></div>`;
+}
+function initForgot() {
+  const form = document.getElementById('forgotForm');
+  if (!form) return;
+  form.addEventListener('submit', e => { e.preventDefault(); showToast('Prototype only: no email was actually sent.', 'info', 4000); });
+}
+
+/* ---------- DASHBOARD ---------- */
+function renderDashboard() {
+  return sidebarHTML('dashboard');
+}
+function initDashboard() {
+  if (!requireAuth()) return;
+  setupShell();
+  const main = document.getElementById('mainContent');
+  main.innerHTML = `
+    <div class="page-header">
+      <div><h1>Overview</h1><p class="page-subtitle">Welcome back. Here's your meeting intelligence summary.</p></div>
+      <a href="#/recording" class="btn btn-primary"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>New Recording</a>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-icon blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div><div class="stat-value" id="statMeetings">0</div><div class="stat-label">Total Meetings</div></div>
+      <div class="stat-card"><div class="stat-icon violet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div><div class="stat-value" id="statTime">0h</div><div class="stat-label">Total Recording Time</div></div>
+      <div class="stat-card"><div class="stat-icon green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div><div class="stat-value" id="statActions">0</div><div class="stat-label">Action Items</div></div>
+      <div class="stat-card"><div class="stat-icon amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></div><div class="stat-value" id="statAvg">0m</div><div class="stat-label">Avg Meeting Duration</div></div>
+    </div>
+    <div class="dashboard-grid">
+      <div class="chart-card"><h3>Weekly Activity</h3><div class="chart-container"><canvas id="weeklyChart"></canvas></div></div>
+      <div class="recent-meetings"><h3>Recent Meetings <a href="#/meetings" style="font-size:12px;color:#60a5fa;font-weight:500">View all</a></h3><div class="meeting-list" id="recentList"></div></div>
+    </div>`;
+
+  const meetings = Storage.getMeetings();
+  document.getElementById('statMeetings').textContent = meetings.length;
+  const totalSeconds = meetings.reduce((a, m) => a + (m.duration || 0), 0);
+  document.getElementById('statTime').textContent = (totalSeconds / 3600).toFixed(1) + 'h';
+  document.getElementById('statActions').textContent = meetings.reduce((a, m) => a + ((m.actionItems || []).length), 0);
+  document.getElementById('statAvg').textContent = meetings.length ? Math.round(totalSeconds / meetings.length / 60) + 'm' : '0m';
+
+  const recentList = document.getElementById('recentList');
+  if (meetings.length === 0) recentList.innerHTML = `<div class="empty-state"><h3>No meetings yet</h3><p>Start your first recording.</p><a href="#/recording" class="btn btn-primary btn-sm">Start Recording</a></div>`;
+  else recentList.innerHTML = meetings.slice(0, 4).map(m => `
+    <div class="meeting-item" onclick="location.hash='#/meetings'">
+      <div class="meeting-avatar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg></div>
+      <div class="meeting-info"><div class="title">${escapeHtml(m.title)}</div><div class="meta"><span>${formatDate(m.date)}</span><span>${formatDuration(m.duration)}</span></div></div>
+    </div>`).join('');
+
+  const ctx = document.getElementById('weeklyChart');
+  const labels = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  const counts = [0,0,0,0,0,0,0];
+  meetings.forEach(m => { const d = new Date(m.date); if ((Date.now() - d) / 86400000 < 7) counts[(d.getDay()+6)%7]++; });
+  new Chart(ctx, {
+    type: 'bar',
+    data: { labels, datasets: [{ label: 'Meetings', data: counts, backgroundColor: 'rgba(59,130,246,.6)', borderColor: '#3b82f6', borderWidth: 1, borderRadius: 6 }] },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { grid: { color: 'rgba(255,255,255,.05)' }, ticks: { color: '#94a3b8' } }, y: { grid: { color: 'rgba(255,255,255,.05)' }, ticks: { color: '#94a3b8', stepSize: 1 } } } }
+  });
+}
+
+/* ---------- RECORDING ---------- */
+function renderRecording() {
+  return sidebarHTML('recording');
+}
+function initRecording() {
+  if (!requireAuth()) return;
+  setupShell();
+  const main = document.getElementById('mainContent');
+  main.innerHTML = `
+    <div class="page-header"><div><h1>Recording Studio</h1><p class="page-subtitle">Capture microphone or browser tab audio with live transcription.</p></div><div class="live-indicator hidden" id="liveIndicator"><span class="dot"></span>LIVE</div></div>
+    <div class="recording-layout">
+      <div class="recording-main">
+        <div class="recording-mode-tabs">
+          <button class="mode-tab active" data-mode="microphone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>Microphone</button>
+          <button class="mode-tab" data-mode="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>Browser Tab</button>
+        </div>
+        <div class="recording-visualizer">
+          <div class="recording-status" id="recStatus"><span class="dot"></span><span id="recStatusText">Ready</span></div>
+          <div class="recording-timer" id="recTimer">00:00</div>
+          <canvas id="vizCanvas"></canvas>
+        </div>
+        <div class="recording-controls">
+          <button class="rec-btn primary" id="btnStart" title="Start recording"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg></button>
+          <button class="rec-btn secondary" id="btnPause" disabled title="Pause"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg></button>
+          <button class="rec-btn secondary" id="btnStop" disabled title="Stop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="5" width="14" height="14" rx="2"/></svg></button>
+          <button class="rec-btn secondary highlight-btn" id="btnHighlight" disabled title="Add highlight"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button>
+        </div>
+        <div class="audio-playback hidden" id="playbackBox">
+          <audio id="playbackAudio" controls></audio>
+          <div class="playback-actions">
+            <button class="btn btn-secondary btn-sm" id="btnDownloadAudio">⬇ Download Audio</button>
+            <button class="btn btn-primary btn-sm" id="btnSaveMeeting">💾 Save Meeting</button>
+          </div>
+        </div>
+        <div class="api-warning" id="speechWarning" style="display:none">⚠️ Live transcription is unavailable in this browser. Recording and audio playback still work.</div>
+        <div class="card mt-3"><h3 style="font-size:14px;margin-bottom:12px">Permission Instructions</h3><p style="font-size:13px;color:var(--text-secondary);line-height:1.7"><strong>Microphone:</strong> Click "Start" and allow microphone access in the browser prompt.<br><strong>Browser Tab:</strong> Select the tab playing audio and check "Share tab audio".</p></div>
+        <div class="card mt-2"><h3 style="font-size:14px;margin-bottom:12px">Highlights <span id="hlCount" class="badge badge-amber">0</span></h3><div class="highlight-list" id="highlightList"><p style="font-size:13px;color:var(--text-muted)">No highlights yet. Click the star button during recording.</p></div></div>
+      </div>
+      <div class="transcript-panel">
+        <div class="transcript-header"><h3><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>Live Transcript</h3><span class="badge badge-blue" id="transcriptCount">0 entries</span></div>
+        <div class="transcript-tools"><div class="search-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input type="text" id="transcriptSearch" placeholder="Search transcript..."></div><select class="speaker-select" id="speakerSelect"><option>Speaker 1</option><option>Speaker 2</option><option>Speaker 3</option><option>Speaker 4</option></select></div>
+        <div class="transcript-body" id="transcriptBody"><div class="empty-state" style="padding:24px"><p style="font-size:13px;color:var(--text-muted)">Transcript will appear here when you start recording with live transcription supported.</p></div></div>
+        <div class="transcript-footer">
+          <button class="btn btn-secondary btn-sm" id="btnCopyTranscript">Copy</button>
+          <button class="btn btn-secondary btn-sm" id="btnDownloadTranscript">TXT</button>
+        </div>
+      </div>
+    </div>`;
+  Recorder.init();
+  Transcription.init();
+}
+
+/* ============================================================
+   js/recording.js — MediaRecorder logic (recording page only)
+   ============================================================ */
+const Recorder = (() => {
+  let mediaRecorder = null, stream = null, chunks = [], mode = 'microphone';
+  let state = 'idle', startedAt = 0, elapsed = 0, timerInterval = null;
+  let audioContext = null, analyser = null, vizRAF = null, blobUrl = null, blob = null;
+  let highlights = [], els = {};
+
+  function init() {
+    els = {
+      btnStart: document.getElementById('btnStart'), btnPause: document.getElementById('btnPause'),
+      btnStop: document.getElementById('btnStop'), btnHighlight: document.getElementById('btnHighlight'),
+      recStatus: document.getElementById('recStatus'), recStatusText: document.getElementById('recStatusText'),
+      recTimer: document.getElementById('recTimer'), vizCanvas: document.getElementById('vizCanvas'),
+      playbackBox: document.getElementById('playbackBox'), playbackAudio: document.getElementById('playbackAudio'),
+      btnDownloadAudio: document.getElementById('btnDownloadAudio'), btnSaveMeeting: document.getElementById('btnSaveMeeting'),
+      liveIndicator: document.getElementById('liveIndicator'), highlightList: document.getElementById('highlightList'),
+      hlCount: document.getElementById('hlCount'), speechWarning: document.getElementById('speechWarning')
+    };
+    if (!els.btnStart) return;
+    document.querySelectorAll('.mode-tab').forEach(tab => tab.addEventListener('click', () => {
+      if (state === 'recording' || state === 'paused') { showToast('Stop the current recording before changing mode', 'error'); return; }
+      document.querySelectorAll('.mode-tab').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active'); mode = tab.dataset.mode;
+    }));
+    els.btnStart.addEventListener('click', startRecording);
+    els.btnPause.addEventListener('click', togglePause);
+    els.btnStop.addEventListener('click', stopRecording);
+    els.btnHighlight.addEventListener('click', addHighlight);
+    els.btnDownloadAudio.addEventListener('click', downloadAudio);
+    els.btnSaveMeeting.addEventListener('click', saveMeeting);
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) els.speechWarning.style.display = 'block';
+    window.addEventListener('resize', resizeCanvas); resizeCanvas(); drawIdleWaveform();
+  }
+  function resizeCanvas() {
+    if (!els.vizCanvas) return;
+    const rect = els.vizCanvas.parentElement.getBoundingClientRect();
+    els.vizCanvas.width = rect.width * devicePixelRatio; els.vizCanvas.height = rect.height * devicePixelRatio;
+    els.vizCanvas.style.width = rect.width + 'px'; els.vizCanvas.style.height = rect.height + 'px';
+    if (state === 'idle' || state === 'stopped') drawIdleWaveform();
+  }
+  function drawIdleWaveform() {
+    const c = els.vizCanvas; if (!c) return;
+    const ctx = c.getContext('2d'); const w = c.width, h = c.height;
+    ctx.clearRect(0, 0, w, h); ctx.strokeStyle = 'rgba(59,130,246,0.25)';
+    ctx.lineWidth = 2 * devicePixelRatio; ctx.beginPath();
+    for (let x = 0; x < w; x += 4) ctx.lineTo(x, h / 2); ctx.stroke();
+  }
+  async function startRecording() {
+    try {
+      if (mode === 'microphone') stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      else {
+        stream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true });
+        stream.getVideoTracks().forEach(t => t.stop());
+        if (stream.getAudioTracks().length === 0) throw new Error('No audio track shared. Make sure to check "Share tab audio".');
+      }
+      audioContext = new (window.AudioContext || window.webkitAudioContext)();
+      const source = audioContext.createMediaStreamSource(stream);
+      analyser = audioContext.createAnalyser(); analyser.fftSize = 256; source.connect(analyser);
+      chunks = [];
+      const mimeType = MediaRecorder.isTypeSupported('audio/webm;codecs=opus') ? 'audio/webm;codecs=opus' : (MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm' : '');
+      mediaRecorder = new MediaRecorder(stream, mimeType ? { mimeType } : undefined);
+      mediaRecorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
+      mediaRecorder.onstop = onRecordingStop;
+      mediaRecorder.start(200);
+      state = 'recording'; startedAt = Date.now(); elapsed = 0;
+      updateUI(); startTimer(); drawLiveWaveform();
+      if (window.VinxaTranscription) window.VinxaTranscription.start();
+      showToast('Recording started', 'success');
+    } catch (err) {
+      console.error(err);
+      let msg = 'Could not start recording.';
+      if (err.name === 'NotAllowedError') msg = 'Permission denied. Please allow access and try again.';
+      else if (err.name === 'NotFoundError') msg = 'No microphone found.';
+      else if (err.message) msg = err.message;
+      showToast(msg, 'error', 5000); cleanupStream();
+    }
+  }
+  function togglePause() {
+    if (!mediaRecorder) return;
+    if (state === 'recording') { mediaRecorder.pause(); state = 'paused'; stopTimer(); if (window.VinxaTranscription) window.VinxaTranscription.pause(); updateUI(); }
+    else if (state === 'paused') { mediaRecorder.resume(); state = 'recording'; startedAt = Date.now() - elapsed * 1000; startTimer(); if (window.VinxaTranscription) window.VinxaTranscription.resume(); updateUI(); }
+  }
+  function stopRecording() {
+    if (!mediaRecorder) return;
+    if (mediaRecorder.state !== 'inactive') mediaRecorder.stop();
+    state = 'stopped'; stopTimer(); cancelAnimationFrame(vizRAF);
+    if (window.VinxaTranscription) window.VinxaTranscription.stop();
+    cleanupStream(); updateUI();
+  }
+  function onRecordingStop() {
+    blob = new Blob(chunks, { type: 'audio/webm' });
+    if (blobUrl) URL.revokeObjectURL(blobUrl);
+    blobUrl = URL.createObjectURL(blob);
+    els.playbackAudio.src = blobUrl;
+    els.playbackBox.classList.remove('hidden');
+    showToast('Recording stopped', 'success');
+  }
+  function cleanupStream() { if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; } if (audioContext && audioContext.state !== 'closed') { audioContext.close().catch(() => {}); audioContext = null; } }
+  function startTimer() { stopTimer(); timerInterval = setInterval(() => { if (state === 'recording') { elapsed = (Date.now() - startedAt) / 1000; els.recTimer.textContent = formatDuration(elapsed); } }, 250); }
+  function stopTimer() { if (timerInterval) { clearInterval(timerInterval); timerInterval = null; } }
+  function updateUI() {
+    const isRec = state === 'recording', isPaused = state === 'paused', isIdle = state === 'idle';
+    els.btnStart.disabled = isRec || isPaused;
+    els.btnPause.disabled = isIdle || state === 'stopped';
+    els.btnStop.disabled = isIdle || state === 'stopped';
+    els.btnHighlight.disabled = !isRec && !isPaused;
+    els.btnStart.classList.toggle('recording', isRec);
+    els.recStatus.className = 'recording-status' + (isRec ? ' recording' : isPaused ? ' paused' : '');
+    els.recStatusText.textContent = isRec ? 'Recording' : isPaused ? 'Paused' : state === 'stopped' ? 'Stopped' : 'Ready';
+    els.liveIndicator.classList.toggle('hidden', !isRec);
+  }
+  function drawLiveWaveform() {
+    const c = els.vizCanvas; if (!c || !analyser) return;
+    const ctx = c.getContext('2d'); const bufLen = analyser.frequencyBinCount; const data = new Uint8Array(bufLen);
+    function draw() {
+      if (state !== 'recording' && state !== 'paused') return;
+      vizRAF = requestAnimationFrame(draw);
+      analyser.getByteFrequencyData(data);
+      const w = c.width, h = c.height; ctx.clearRect(0, 0, w, h);
+      const barWidth = (w / bufLen) * 2.5; let x = 0;
+      for (let i = 0; i < bufLen; i++) {
+        const barHeight = (data[i] / 255) * h * 0.8;
+        const grad = ctx.createLinearGradient(0, h / 2 - barHeight / 2, 0, h / 2 + barHeight / 2);
+        grad.addColorStop(0, '#3b82f6'); grad.addColorStop(1, '#8b5cf6');
+        ctx.fillStyle = grad; ctx.fillRect(x, (h - barHeight) / 2, barWidth - 1, barHeight);
+        x += barWidth;
+      }
+    }
+    draw();
+  }
+  function addHighlight() {
+    const desc = prompt('Highlight description (optional):', ''); if (desc === null) return;
+    const time = Math.round(elapsed); highlights.push({ time, text: desc.trim() || `Highlight at ${formatDuration(time)}` });
+    renderHighlights(); showToast('Highlight saved', 'success');
+  }
+  function renderHighlights() {
+    if (!els.highlightList) return; els.hlCount.textContent = highlights.length;
+    if (highlights.length === 0) { els.highlightList.innerHTML = '<p style="font-size:13px;color:var(--text-muted)">No highlights yet. Click the star button during recording.</p>'; return; }
+    els.highlightList.innerHTML = highlights.map(h => `<div class="highlight-item"><span class="hl-time">${formatDuration(h.time)}</span><span class="hl-text">${escapeHtml(h.text)}</span></div>`).join('');
+  }
+  function downloadAudio() { if (!blobUrl) return; const a = document.createElement('a'); a.href = blobUrl; a.download = `vinxa-recording-${Date.now()}.webm`; a.click(); }
+  function saveMeeting() {
+    const transcript = window.VinxaTranscription ? window.VinxaTranscription.getTranscript() : [];
+    const title = prompt('Meeting title:', 'Meeting ' + new Date().toLocaleDateString()); if (!title) return;
+    const meeting = { id: Storage.generateId(), title: title.trim(), date: new Date().toISOString(), duration: Math.round(elapsed), transcript, highlights,
+      summary: transcript.length ? 'Recording captured with ' + transcript.length + ' transcript entries. Generate AI notes to create a summary.' : 'Recording captured. No live transcript available in this browser.',
+      decisions: [], actionItems: [], followUps: [], keyPoints: [] };
+    Storage.addMeeting(meeting); showToast('Meeting saved!', 'success');
+    setTimeout(() => { window.location.hash = '#/meetings'; }, 800);
+  }
+  return { init, getElapsed: () => elapsed };
+})();
+
+/* ============================================================
+   js/transcription.js — Web Speech API (recording page only)
+   ============================================================ */
+const Transcription = (() => {
+  let recognition = null, active = false, paused = false, entries = [], startTime = 0;
+  let speaker = 'Speaker 1', searchTerm = '', supported = false;
+
+  function init() {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    supported = !!SR;
+    const body = document.getElementById('transcriptBody'); if (!body) return;
+    if (supported) {
+      recognition = new SR();
+      const settings = Storage.getSettings(); recognition.lang = settings.language || 'en-US';
+      recognition.continuous = true; recognition.interimResults = true;
+      recognition.onresult = (event) => {
+        if (paused) return;
+        let finalText = '';
+        for (let i = event.resultIndex; i < event.results.length; i++) if (event.results[i].isFinal) finalText += event.results[i][0].transcript.trim() + ' ';
+        if (finalText.trim()) addEntry(finalText.trim(), speaker);
+      };
+      recognition.onerror = (e) => {
+        if (e.error === 'not-allowed') { showToast('Microphone permission denied for transcription', 'error'); active = false; }
+        else if (e.error !== 'no-speech') console.warn('Speech error:', e.error);
+      };
+      recognition.onend = () => { if (active && !paused) { try { recognition.start(); } catch (e) {} } };
+    }
+    const sel = document.getElementById('speakerSelect'); if (sel) sel.addEventListener('change', e => { speaker = e.target.value; });
+    const search = document.getElementById('transcriptSearch'); if (search) search.addEventListener('input', e => { searchTerm = e.target.value.toLowerCase(); render(); });
+    const copyBtn = document.getElementById('btnCopyTranscript'); if (copyBtn) copyBtn.addEventListener('click', () => {
+      if (entries.length === 0) return showToast('No transcript to copy', 'error');
+      copyToClipboard(entries.map(e => `${e.speaker} | ${formatDuration(e.time)}\n"${e.text}"`).join('\n\n'));
+    });
+    const dlBtn = document.getElementById('btnDownloadTranscript'); if (dlBtn) dlBtn.addEventListener('click', () => {
+      if (entries.length === 0) return showToast('No transcript to download', 'error');
+      downloadFile(`transcript-${Date.now()}.txt`, entries.map(e => `${e.speaker} | ${formatDuration(e.time)}\n"${e.text}"`).join('\n\n'));
+      showToast('Transcript downloaded', 'success');
+    });
+  }
+  function start() { if (!supported) return; entries = []; startTime = Date.now(); active = true; paused = false; render(); try { recognition.start(); } catch (e) {} }
+  function pause() { paused = true; }
+  function resume() { paused = false; }
+  function stop() { active = false; paused = false; if (recognition) try { recognition.stop(); } catch (e) {} }
+  function addEntry(text, spk) { const time = Math.round((Date.now() - startTime) / 1000); entries.push({ speaker: spk, time, text }); render(); }
+  function render() {
+    const body = document.getElementById('transcriptBody'); if (!body) return;
+    const count = document.getElementById('transcriptCount'); if (count) count.textContent = `${entries.length} entries`;
+    const filtered = searchTerm ? entries.filter(e => e.text.toLowerCase().includes(searchTerm) || e.speaker.toLowerCase().includes(searchTerm)) : entries;
+    if (filtered.length === 0) {
+      body.innerHTML = `<div class="empty-state" style="padding:24px"><p style="font-size:13px;color:var(--text-muted)">${supported ? 'Transcript will appear here when you start recording.' : 'Live transcription is not supported in this browser.'}</p></div>`;
+      return;
+    }
+    body.innerHTML = filtered.map(e => `
+      <div class="transcript-entry">
+        <div class="te-header"><span class="te-speaker">${escapeHtml(e.speaker)}</span><span class="te-time">${formatDuration(e.time)}</span></div>
+        <div class="te-text" contenteditable="true" data-index="${entries.indexOf(e)}">${escapeHtml(e.text)}</div>
+      </div>`).join('');
+    body.querySelectorAll('.te-text').forEach(el => el.addEventListener('blur', () => { const idx = parseInt(el.dataset.index, 10); if (!isNaN(idx) && entries[idx]) entries[idx].text = el.textContent.trim(); }));
+    body.scrollTop = body.scrollHeight;
+  }
+  function getTranscript() { return entries.slice(); }
+  return { init, start, pause, resume, stop, getTranscript, isSupported: () => supported };
+})();
+window.VinxaTranscription = Transcription;
+
+/* ---------- MEETINGS ---------- */
+function renderMeetings() { return sidebarHTML('meetings'); }
+function initMeetings() {
+  if (!requireAuth()) return;
+  setupShell();
+  const main = document.getElementById('mainContent');
+  main.innerHTML = `
+    <div class="page-header"><div><h1>All Meetings</h1><p class="page-subtitle">Search, filter, and manage your meeting history.</p></div><a href="#/recording" class="btn btn-primary">+ New Recording</a></div>
+    <div class="filter-bar">
+      <div class="search-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input type="text" id="meetingSearch" placeholder="Search meetings..."></div>
+      <select class="filter-select" id="filterDate"><option value="all">All time</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="90">Last 90 days</option></select>
+      <select class="filter-select" id="sortBy"><option value="newest">Newest first</option><option value="oldest">Oldest first</option><option value="duration">Longest duration</option><option value="title">Title A-Z</option></select>
+    </div>
+    <div class="meetings-grid" id="meetingsGrid"></div>`;
+
+  let search = '', filterDays = 'all', sortBy = 'newest';
+  const grid = document.getElementById('meetingsGrid');
+
+  function render() {
+    let meetings = Storage.getMeetings();
+    if (filterDays !== 'all') { const cutoff = Date.now() - parseInt(filterDays, 10) * 86400000; meetings = meetings.filter(m => new Date(m.date).getTime() >= cutoff); }
+    if (search) { const q = search.toLowerCase(); meetings = meetings.filter(m => (m.title || '').toLowerCase().includes(q) || (m.summary || '').toLowerCase().includes(q)); }
+    if (sortBy === 'newest') meetings.sort((a, b) => new Date(b.date) - new Date(a.date));
+    else if (sortBy === 'oldest') meetings.sort((a, b) => new Date(a.date) - new Date(b.date));
+    else if (sortBy === 'duration') meetings.sort((a, b) => (b.duration || 0) - (a.duration || 0));
+    else if (sortBy === 'title') meetings.sort((a, b) => (a.title || '').localeCompare(b.title || ''));
+    if (meetings.length === 0) { grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><h3>No meetings found</h3><p>Try adjusting filters or start a new recording.</p><a href="#/recording" class="btn btn-primary btn-sm">Start Recording</a></div>`; return; }
+    grid.innerHTML = meetings.map(m => `
+      <div class="meeting-card" data-id="${m.id}">
+        <div class="meeting-card-header"><div><h3>${escapeHtml(m.title || 'Untitled Meeting')}</h3><div class="meeting-date">${formatDate(m.date)} · ${formatDuration(m.duration || 0)}</div></div>
+          <div class="card-menu"><button class="card-menu-btn" data-menu="${m.id}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg></button>
+            <div class="card-menu-dropdown" id="menu-${m.id}">
+              <button data-action="view-notes" data-id="${m.id}">View Notes</button>
+              <button data-action="rename" data-id="${m.id}">Rename</button>
+              <button data-action="share" data-id="${m.id}">Copy Share Link</button>
+              <button data-action="delete" data-id="${m.id}" class="danger">Delete</button>
+            </div>
+          </div>
+        </div>
+        <p class="meeting-summary">${escapeHtml(m.summary || 'No summary available.')}</p>
+        <div class="meeting-card-footer">
+          <div class="stats"><span>📄 ${(m.transcript || []).length} lines</span><span>✅ ${(m.actionItems || []).length} actions</span></div>
+          <a href="#/notes?id=${m.id}" class="btn btn-ghost btn-sm">Open →</a>
+        </div>
+      </div>`).join('');
+
+    grid.querySelectorAll('[data-menu]').forEach(btn => btn.addEventListener('click', e => {
+      e.stopPropagation(); const id = btn.dataset.menu; const menu = document.getElementById('menu-' + id);
+      document.querySelectorAll('.card-menu-dropdown').forEach(m => { if (m !== menu) m.classList.remove('active'); });
+      menu.classList.toggle('active');
+    }));
+    grid.querySelectorAll('[data-action]').forEach(btn => btn.addEventListener('click', e => {
+      e.stopPropagation(); const action = btn.dataset.action, id = btn.dataset.id;
+      document.querySelectorAll('.card-menu-dropdown').forEach(m => m.classList.remove('active'));
+      if (action === 'view-notes') window.location.hash = '#/notes?id=' + id;
+      else if (action === 'rename') { const m = Storage.getMeeting(id); promptModal('Rename meeting', m.title, newTitle => { if (newTitle) { Storage.updateMeeting(id, { title: newTitle }); showToast('Meeting renamed', 'success'); render(); } }); }
+      else if (action === 'share') { const url = window.location.origin + window.location.pathname + '#/share?id=' + id; copyToClipboard(url); }
+      else if (action === 'delete') { confirmModal('Delete meeting?', 'This will remove the meeting from LocalStorage.', () => { Storage.deleteMeeting(id); showToast('Meeting deleted', 'success'); render(); }); }
+    }));
+  }
+  document.addEventListener('click', () => document.querySelectorAll('.card-menu-dropdown').forEach(m => m.classList.remove('active')));
+  document.getElementById('meetingSearch').addEventListener('input', e => { search = e.target.value; render(); });
+  document.getElementById('filterDate').addEventListener('change', e => { filterDays = e.target.value; render(); });
+  document.getElementById('sortBy').addEventListener('change', e => { sortBy = e.target.value; render(); });
+  render();
+}
+
+/* ---------- NOTES / ASK MEETINGS ---------- */
+function renderNotes() { return sidebarHTML('notes'); }
+function initNotes() {
+  if (!requireAuth()) return;
+  setupShell();
+  const main = document.getElementById('mainContent');
+  main.innerHTML = `
+    <div class="page-header"><div><h1>AI Notes</h1><p class="page-subtitle">Meeting summaries, decisions, and action items.</p></div><div class="flex gap-1"><select class="filter-select" id="meetingSelect"></select></div></div>
+    <div id="notesEmpty" class="empty-state hidden" style="padding:60px 24px"><h3>No meeting selected</h3><p>Choose a meeting from the dropdown, or create one.</p><a href="#/meetings" class="btn btn-primary btn-sm">View All Meetings</a></div>
+    <div class="notes-layout hidden" id="notesLayout">
+      <div class="notes-main">
+        <div class="prototype-notice" style="margin-bottom:20px;text-align:left">⚠️ <strong>Sample mode:</strong> AI notes are generated from structured sample data, not a real AI model.</div>
+        <div class="notes-toolbar">
+          <button class="btn btn-primary btn-sm" id="btnGenerate">Generate Notes</button>
+          <button class="btn btn-secondary btn-sm" id="btnCopyNotes">Copy</button>
+          <button class="btn btn-secondary btn-sm" id="btnDownloadNotes">Download TXT</button>
+          <button class="btn btn-secondary btn-sm" id="btnPrintNotes">Print / PDF</button>
+          <button class="btn btn-secondary btn-sm" id="btnShareNotes">Copy Share Link</button>
+        </div>
+        <div class="notes-section"><h3>Executive Summary</h3><div class="notes-content" id="notesSummary" contenteditable="true"></div></div>
+        <div class="notes-section"><h3>Meeting Overview</h3><div class="notes-content" id="notesOverview" contenteditable="true"></div></div>
+        <div class="notes-section"><h3>Key Discussion Points</h3><div id="notesKeyPoints"></div></div>
+        <div class="notes-section"><h3>Important Decisions</h3><div id="notesDecisions"></div></div>
+        <div class="notes-section"><h3>Action Items</h3><div id="notesActions"></div></div>
+        <div class="notes-section"><h3>Follow-up Questions</h3><div id="notesFollowUps"></div></div>
+        <div class="notes-section"><h3>Highlights</h3><div id="notesHighlights"></div></div>
+      </div>
+      <div class="notes-sidebar">
+        <div class="info-card"><h4>Meeting Info</h4>
+          <div class="info-row"><span class="label">Title</span><span class="value" id="infoTitle">—</span></div>
+          <div class="info-row"><span class="label">Date</span><span class="value" id="infoDate">—</span></div>
+          <div class="info-row"><span class="label">Duration</span><span class="value" id="infoDuration">—</span></div>
+          <div class="info-row"><span class="label">Transcript</span><span class="value" id="infoTranscriptCount">—</span></div>
+        </div>
+        <div class="info-card"><h4>Actions</h4>
+          <button class="btn btn-secondary btn-sm" style="width:100%;margin-bottom:8px" id="btnAskMeeting">Ask This Meeting</button>
+          <button class="btn btn-danger btn-sm" style="width:100%" id="btnDeleteMeeting">Delete Meeting</button>
+        </div>
+        <div class="info-card"><h4>Ask Your Meeting</h4>
+          <div class="chat-container" style="height:340px">
+            <div class="chat-messages" id="chatMessages"></div>
+            <div class="suggested-questions"><span class="suggested-q">What did we decide?</span><span class="suggested-q">Summarize this meeting</span></div>
+            <div class="chat-input-area"><input type="text" id="chatInput" placeholder="Ask a question..."><button class="btn btn-primary btn-sm" id="chatSend">→</button></div>
+          </div>
+        </div>
+      </div>
+    </div>`;
+
+  const meetings = Storage.getMeetings();
+  const select = document.getElementById('meetingSelect');
+  const initialId = new URLSearchParams(location.hash.split('?')[1] || '').get('id');
+  if (meetings.length === 0) { document.getElementById('notesEmpty').classList.remove('hidden'); select.innerHTML = '<option>No meetings</option>'; select.disabled = true; return; }
+  select.innerHTML = meetings.map(m => `<option value="${m.id}">${escapeHtml(m.title)} (${formatDate(m.date)})</option>`).join('');
+  if (initialId && meetings.some(m => m.id === initialId)) select.value = initialId;
+  let currentId = select.value;
+
+  function renderMeeting() {
+    const m = Storage.getMeeting(currentId); if (!m) return;
+    document.getElementById('notesEmpty').classList.add('hidden');
+    document.getElementById('notesLayout').classList.remove('hidden');
+    document.getElementById('notesSummary').textContent = m.summary || 'No summary yet. Click "Generate Notes".';
+    document.getElementById('notesOverview').textContent = `${m.title} was held on ${formatDate(m.date)} and lasted ${formatDuration(m.duration || 0)}. ${(m.transcript || []).length} transcript lines were captured.`;
+    renderList('notesKeyPoints', m.keyPoints || []);
+    renderList('notesDecisions', m.decisions || []);
+    renderActions(m.actionItems || []);
+    renderList('notesFollowUps', m.followUps || []);
+    renderHighlights(m.highlights || []);
+    document.getElementById('infoTitle').textContent = m.title;
+    document.getElementById('infoDate').textContent = formatDate(m.date);
+    document.getElementById('infoDuration').textContent = formatDuration(m.duration || 0);
+    document.getElementById('infoTranscriptCount').textContent = (m.transcript || []).length + ' lines';
+    document.getElementById('chatMessages').innerHTML = `<div class="chat-message bot"><div class="msg-avatar">AI</div><div class="msg-bubble"><span class="sample-tag">SAMPLE MODE</span><br>Ask me anything about "${escapeHtml(m.title)}" based on its saved transcript.</div></div>`;
+  }
+  function renderList(id, items) {
+    const el = document.getElementById(id);
+    if (!items || items.length === 0) { el.innerHTML = '<p style="font-size:13px;color:var(--text-muted)">No items available.</p>'; return; }
+    el.innerHTML = '<ul>' + items.map(i => `<li>${escapeHtml(typeof i === 'string' ? i : i.text || '')}</li>`).join('') + '</ul>';
+  }
+  function renderActions(items) {
+    const el = document.getElementById('notesActions');
+    if (!items || items.length === 0) { el.innerHTML = '<p style="font-size:13px;color:var(--text-muted)">No action items.</p>'; return; }
+    el.innerHTML = '<ul>' + items.map(i => `<li>${i.done ? '✅' : '⬜'} ${escapeHtml(i.text)}${i.owner ? ' — <strong>' + escapeHtml(i.owner) + '</strong>' : ''}</li>`).join('') + '</ul>';
+  }
+  function renderHighlights(items) {
+    const el = document.getElementById('notesHighlights');
+    if (!items || items.length === 0) { el.innerHTML = '<p style="font-size:13px;color:var(--text-muted)">No highlights.</p>'; return; }
+    el.innerHTML = '<ul>' + items.map(h => `<li>⏱️ ${formatDuration(h.time)} — ${escapeHtml(h.text)}</li>`).join('') + '</ul>';
+  }
+
+  document.getElementById('btnGenerate').addEventListener('click', () => {
+    const m = Storage.getMeeting(currentId); if (!m) return;
+    if (!m.summary || m.summary.startsWith('Recording captured')) {
+      m.summary = `[Sample-generated] This meeting covered ${(m.transcript || []).length} discussion points. ` + (m.decisions && m.decisions.length ? `Key decisions: ${m.decisions.join('; ')}. ` : '') + (m.actionItems && m.actionItems.length ? `Action items were assigned to the team.` : '');
+      Storage.updateMeeting(currentId, { summary: m.summary });
+    }
+    renderMeeting(); showToast('Notes generated (sample mode)', 'success');
+  });
+  document.getElementById('btnCopyNotes').addEventListener('click', () => copyToClipboard(notesToText(Storage.getMeeting(currentId))));
+  document.getElementById('btnDownloadNotes').addEventListener('click', () => { const m = Storage.getMeeting(currentId); downloadFile(`notes-${m.title.replace(/\s+/g, '-')}.txt`, notesToText(m)); showToast('Notes downloaded', 'success'); });
+  document.getElementById('btnPrintNotes').addEventListener('click', () => window.print());
+  document.getElementById('btnShareNotes').addEventListener('click', () => copyToClipboard(window.location.origin + window.location.pathname + '#/share?id=' + currentId));
+  document.getElementById('btnDeleteMeeting').addEventListener('click', () => { confirmModal('Delete meeting?', 'This cannot be undone.', () => { Storage.deleteMeeting(currentId); showToast('Meeting deleted', 'success'); setTimeout(() => { window.location.hash = '#/meetings'; }, 500); }); });
+  document.getElementById('btnAskMeeting').addEventListener('click', () => document.getElementById('chatInput').focus());
+
+  const chatInput = document.getElementById('chatInput'), chatMessages = document.getElementById('chatMessages');
+  document.getElementById('chatSend').addEventListener('click', sendChat);
+  chatInput.addEventListener('keydown', e => { if (e.key === 'Enter') sendChat(); });
+  document.querySelectorAll('.suggested-q').forEach(el => el.addEventListener('click', () => { chatInput.value = el.textContent; sendChat(); }));
+
+  function sendChat() {
+    const q = chatInput.value.trim(); if (!q) return;
+    chatInput.value = ''; appendMsg('user', q);
+    setTimeout(() => appendMsg('bot', answerFromMeeting(q, Storage.getMeeting(currentId)), true), 500);
+  }
+  function appendMsg(role, text, sample = false) {
+    const div = document.createElement('div'); div.className = 'chat-message ' + role;
+    div.innerHTML = `<div class="msg-avatar">${role === 'user' ? 'U' : 'AI'}</div><div class="msg-bubble">${sample ? '<span class="sample-tag">SAMPLE MODE</span><br>' : ''}${escapeHtml(text)}</div>`;
+    chatMessages.appendChild(div); chatMessages.scrollTop = chatMessages.scrollHeight;
+  }
+  function answerFromMeeting(q, m) {
+    if (!m) return 'No meeting loaded.'; const lq = q.toLowerCase();
+    if (lq.includes('decide') || lq.includes('decision')) return m.decisions && m.decisions.length ? 'Decisions from the saved notes:\n• ' + m.decisions.join('\n• ') : 'No decisions were recorded for this meeting.';
+    if (lq.includes('action') || lq.includes('task') || lq.includes('pending') || lq.includes('assign')) return m.actionItems && m.actionItems.length ? 'Action items:\n' + m.actionItems.map(a => `• ${a.text}${a.owner ? ' (' + a.owner + ')' : ''}${a.done ? ' ✅' : ''}`).join('\n') : 'No action items were recorded.';
+    if (lq.includes('summar')) return m.summary || 'No summary saved.';
+    if (lq.includes('follow') || lq.includes('question')) return m.followUps && m.followUps.length ? 'Follow-up questions:\n• ' + m.followUps.join('\n• ') : 'No follow-up questions were recorded.';
+    const words = lq.split(/\s+/).filter(w => w.length > 3);
+    const matches = (m.transcript || []).filter(t => words.some(w => t.text.toLowerCase().includes(w)));
+    if (matches.length) return 'Based on the saved transcript:\n' + matches.slice(0, 3).map(t => `"${t.text}" — ${t.speaker} at ${formatDuration(t.time)}`).join('\n');
+    return 'I could not find relevant information in the saved transcript for this meeting. (Sample mode only answers from locally stored data.)';
+  }
+
+  select.addEventListener('change', () => { currentId = select.value; history.replaceState(null, '', '#/notes?id=' + currentId); renderMeeting(); });
+  renderMeeting();
+}
+function notesToText(m) {
+  if (!m) return '';
+  let t = `VINXA WEB — Meeting Notes\n${'='.repeat(40)}\n\nTitle: ${m.title}\nDate: ${formatDate(m.date)}\nDuration: ${formatDuration(m.duration || 0)}\n\n`;
+  t += `EXECUTIVE SUMMARY\n${'-'.repeat(40)}\n${m.summary || 'N/A'}\n\n`;
+  t += `IMPORTANT DECISIONS\n${'-'.repeat(40)}\n${(m.decisions || []).map(d => '• ' + d).join('\n') || 'None recorded'}\n\n`;
+  t += `ACTION ITEMS\n${'-'.repeat(40)}\n${(m.actionItems || []).map(a => `• [${a.done ? 'x' : ' '}] ${a.text}${a.owner ? ' (' + a.owner + ')' : ''}`).join('\n') || 'None recorded'}\n\n`;
+  t += `KEY DISCUSSION POINTS\n${'-'.repeat(40)}\n${(m.keyPoints || []).map(k => '• ' + k).join('\n') || 'None recorded'}\n\n`;
+  t += `FOLLOW-UP QUESTIONS\n${'-'.repeat(40)}\n${(m.followUps || []).map(f => '• ' + f).join('\n') || 'None recorded'}\n\n`;
+  t += `HIGHLIGHTS\n${'-'.repeat(40)}\n${(m.highlights || []).map(h => `• ${formatDuration(h.time)} — ${h.text}`).join('\n') || 'None recorded'}\n\n---\nGenerated by VINXA WEB (prototype, sample mode)\n`;
+  return t;
+}
+
+/* ---------- HIGHLIGHTS ---------- */
+function renderHighlightsPage() { return sidebarHTML('highlights'); }
+function initHighlightsPage() {
+  if (!requireAuth()) return;
+  setupShell();
+  const main = document.getElementById('mainContent');
+  const meetings = Storage.getMeetings();
+  const all = [];
+  meetings.forEach(m => (m.highlights || []).forEach(h => all.push({ ...h, meetingId: m.id, meetingTitle: m.title, date: m.date })));
+  main.innerHTML = `<div class="page-header"><div><h1>Live Highlights</h1><p class="page-subtitle">Key moments across all your meetings.</p></div></div><div id="highlightsContainer"></div>`;
+  const c = document.getElementById('highlightsContainer');
+  if (all.length === 0) c.innerHTML = `<div class="empty-state"><h3>No highlights yet</h3><p>Add highlights during recording to see them here.</p><a href="#/recording" class="btn btn-primary btn-sm">Start Recording</a></div>`;
+  else {
+    all.sort((a, b) => new Date(b.date) - new Date(a.date));
+    c.innerHTML = all.map(h => `<div class="card mb-2" style="cursor:pointer" onclick="location.hash='#/notes?id=${h.meetingId}'"><div class="flex items-center justify-between gap-2" style="flex-wrap:wrap"><div><div style="font-size:13px;color:var(--text-muted);margin-bottom:4px">${escapeHtml(h.meetingTitle)} · ${formatDate(h.date)}</div><div style="font-size:15px;font-weight:500">${escapeHtml(h.text)}</div></div><span class="badge badge-amber">⏱️ ${formatDuration(h.time)}</span></div></div>`).join('');
+  }
+}
+
+/* ---------- ANALYTICS ---------- */
+function renderAnalytics() { return sidebarHTML('analytics'); }
+function initAnalytics() {
+  if (!requireAuth()) return;
+  setupShell();
+  const main = document.getElementById('mainContent');
+  main.innerHTML = `
+    <div class="page-header"><div><h1>Analytics</h1><p class="page-subtitle">Understand your meeting patterns and productivity.</p></div></div>
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-icon blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div><div class="stat-value" id="aTotalMeetings">0</div><div class="stat-label">Total Meetings</div></div>
+      <div class="stat-card"><div class="stat-icon violet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div><div class="stat-value" id="aTotalHours">0h</div><div class="stat-label">Total Recording Hours</div></div>
+      <div class="stat-card"><div class="stat-icon green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/></svg></div><div class="stat-value" id="aActionsDone">0%</div><div class="stat-label">Actions Completed</div></div>
+      <div class="stat-card"><div class="stat-icon amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></div><div class="stat-value" id="aAvgDuration">0m</div><div class="stat-label">Avg Duration</div></div>
+    </div>
+    <div class="dashboard-grid">
+      <div class="chart-card"><h3>Weekly Activity</h3><div class="chart-container"><canvas id="chartWeekly"></canvas></div></div>
+      <div class="chart-card"><h3>Meeting Duration Distribution</h3><div class="chart-container"><canvas id="chartDuration"></canvas></div></div>
+    </div>
+    <div class="chart-card mt-3"><h3>Most Discussed Topics (sample keyword extraction)</h3><div class="chart-container" style="height:240px"><canvas id="chartTopics"></canvas></div></div>`;
+
+  const meetings = Storage.getMeetings();
+  const total = meetings.length;
+  const totalSeconds = meetings.reduce((a, m) => a + (m.duration || 0), 0);
+  const totalActions = meetings.reduce((a, m) => a + ((m.actionItems || []).length), 0);
+  const doneActions = meetings.reduce((a, m) => a + ((m.actionItems || []).filter(x => x.done).length), 0);
+  document.getElementById('aTotalMeetings').textContent = total;
+  document.getElementById('aTotalHours').textContent = (totalSeconds / 3600).toFixed(1) + 'h';
+  document.getElementById('aActionsDone').textContent = totalActions ? Math.round((doneActions / totalActions) * 100) + '%' : '0%';
+  document.getElementById('aAvgDuration').textContent = total ? Math.round(totalSeconds / total / 60) + 'm' : '0m';
+
+  const labels = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  const counts = [0,0,0,0,0,0,0];
+  meetings.forEach(m => { const d = new Date(m.date); if ((Date.now() - d) / 86400000 < 7) counts[(d.getDay()+6)%7]++; });
+  new Chart(document.getElementById('chartWeekly'), {
+    type: 'line',
+    data: { labels, datasets: [{ label: 'Meetings', data: counts, borderColor: '#3b82f6', backgroundColor: 'rgba(59,130,246,.15)', fill: true, tension: .4, pointBackgroundColor: '#3b82f6', pointRadius: 5 }] },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { grid: { color: 'rgba(255,255,255,.05)' }, ticks: { color: '#94a3b8' } }, y: { grid: { color: 'rgba(255,255,255,.05)' }, ticks: { color: '#94a3b8', stepSize: 1 } } } }
+  });
+  const buckets = { '<10m': 0, '10-20m': 0, '20-40m': 0, '40m+': 0 };
+  meetings.forEach(m => { const mins = (m.duration || 0) / 60; if (mins < 10) buckets['<10m']++; else if (mins < 20) buckets['10-20m']++; else if (mins < 40) buckets['20-40m']++; else buckets['40m+']++; });
+  new Chart(document.getElementById('chartDuration'), {
+    type: 'doughnut',
+    data: { labels: Object.keys(buckets), datasets: [{ data: Object.values(buckets), backgroundColor: ['#3b82f6','#8b5cf6','#06b6d4','#f59e0b'], borderColor: 'rgba(10,14,26,.8)', borderWidth: 2 }] },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#94a3b8', font: { size: 12 } } } } }
+  });
+  const topics = {};
+  meetings.forEach(m => (m.keyPoints || []).forEach(kp => { kp.toLowerCase().split(/\s+/).filter(w => w.length > 4).forEach(w => { topics[w] = (topics[w] || 0) + 1; }); }));
+  const topTopics = Object.entries(topics).sort((a, b) => b[1] - a[1]).slice(0, 8);
+  new Chart(document.getElementById('chartTopics'), {
+    type: 'bar',
+    data: { labels: topTopics.map(t => t[0]), datasets: [{ label: 'Mentions', data: topTopics.map(t => t[1]), backgroundColor: 'rgba(139,92,246,.6)', borderColor: '#8b5cf6', borderWidth: 1, borderRadius: 6 }] },
+    options: { responsive: true, maintainAspectRatio: false, indexAxis: 'y', plugins: { legend: { display: false } }, scales: { x: { grid: { color: 'rgba(255,255,255,.05)' }, ticks: { color: '#94a3b8' } }, y: { grid: { color: 'rgba(255,255,255,.05)' }, ticks: { color: '#94a3b8' } } } }
+  });
+}
+
+/* ---------- SETTINGS ---------- */
+function renderSettings() { return sidebarHTML('settings'); }
+function initSettings() {
+  if (!requireAuth()) return;
+  setupShell();
+  const user = Storage.getUser() || {};
+  const settings = Storage.getSettings();
+  const main = document.getElementById('mainContent');
+  main.innerHTML = `
+    <div class="page-header"><div><h1>Settings</h1><p class="page-subtitle">Manage your profile, preferences, and local data.</p></div></div>
+    <div class="settings-section">
+      <h3>Profile</h3>
+      <div class="setting-row"><div class="setting-info"><div class="setting-title">Display Name</div><div class="setting-desc">Shown across the app</div></div><input class="form-input" id="profileName" style="max-width:260px"></div>
+      <div class="setting-row"><div class="setting-info"><div class="setting-title">Email</div><div class="setting-desc">Your account email</div></div><input class="form-input" id="profileEmail" style="max-width:260px" disabled></div>
+    </div>
+    <div class="settings-section">
+      <h3>Preferences</h3>
+      <div class="setting-row"><div class="setting-info"><div class="setting-title">Theme</div><div class="setting-desc">Visual appearance</div></div><select class="filter-select" id="themeSelect"><option value="dark">Dark (default)</option><option value="light">Light</option></select></div>
+      <div class="setting-row"><div class="setting-info"><div class="setting-title">Transcription Language</div><div class="setting-desc">Used by Web Speech API</div></div><select class="filter-select" id="languageSelect"><option value="en-US">English (US)</option><option value="en-GB">English (UK)</option><option value="hi-IN">Hindi</option><option value="es-ES">Spanish</option><option value="fr-FR">French</option><option value="de-DE">German</option></select></div>
+      <div class="setting-row"><div class="setting-info"><div class="setting-title">Notifications</div><div class="setting-desc">Toast notifications for actions</div></div><label class="toggle"><input type="checkbox" id="notifToggle" checked><span class="toggle-slider"></span></label></div>
+    </div>
+    <div class="settings-section">
+      <h3>Recording</h3>
+      <div class="setting-row"><div class="setting-info"><div class="setting-title">Default Mode</div><div class="setting-desc">Microphone or browser tab</div></div><select class="filter-select" id="defaultModeSelect"><option value="microphone">Microphone</option><option value="tab">Browser Tab</option></select></div>
+      <div class="setting-row"><div class="setting-info"><div class="setting-title">Auto-start Transcription</div><div class="setting-desc">Begin speech recognition when recording starts</div></div><label class="toggle"><input type="checkbox" id="autoTranscribeToggle" checked><span class="toggle-slider"></span></label></div>
+    </div>
+    <div class="settings-section">
+      <h3 style="color:#fca5a5">Danger Zone</h3>
+      <div class="setting-row"><div class="setting-info"><div class="setting-title">Clear All Local Data</div><div class="setting-desc">Removes all meetings, notes, and settings from LocalStorage</div></div><button class="btn btn-danger btn-sm" id="clearDataBtn">Clear Data</button></div>
+    </div>
+    <p style="text-align:center;color:var(--text-muted);font-size:12px;margin-top:24px">VINXA WEB is a frontend prototype. Authentication and data are stored only in your browser.</p>`;
+
+  const elName = document.getElementById('profileName'), elEmail = document.getElementById('profileEmail');
+  elName.value = user.name || ''; elEmail.value = user.email || '';
+  elName.addEventListener('change', () => { user.name = elName.value.trim(); Storage.setUser(user); renderUserMini(); showToast('Profile updated', 'success'); });
+  document.getElementById('themeSelect').value = settings.theme || 'dark';
+  document.getElementById('languageSelect').value = settings.language || 'en-US';
+  document.getElementById('notifToggle').checked = settings.notifications !== false;
+  document.getElementById('defaultModeSelect').value = settings.defaultMode || 'microphone';
+  document.getElementById('autoTranscribeToggle').checked = settings.autoTranscribe !== false;
+  document.getElementById('themeSelect').addEventListener('change', e => { settings.theme = e.target.value; Storage.saveSettings(settings); showToast('Theme preference saved', 'success'); });
+  document.getElementById('languageSelect').addEventListener('change', e => { settings.language = e.target.value; Storage.saveSettings(settings); showToast('Language preference saved', 'success'); });
+  document.getElementById('notifToggle').addEventListener('change', e => { settings.notifications = e.target.checked; Storage.saveSettings(settings); });
+  document.getElementById('defaultModeSelect').addEventListener('change', e => { settings.defaultMode = e.target.value; Storage.saveSettings(settings); });
+  document.getElementById('autoTranscribeToggle').addEventListener('change', e => { settings.autoTranscribe = e.target.checked; Storage.saveSettings(settings); });
+  document.getElementById('clearDataBtn').addEventListener('click', () => { confirmModal('Clear all data?', 'All meetings, notes, and settings will be removed. This cannot be undone.', () => { Storage.clearAll(); showToast('All data cleared', 'success'); setTimeout(() => { window.location.hash = '#/'; }, 800); }); });
+}
+
+/* ---------- SHARE ---------- */
+function renderShare() { return ''; } // shares have their own layout, injected in initShare
+function initShare() {
+  const app = document.getElementById('app');
+  const id = new URLSearchParams(location.hash.split('?')[1] || '').get('id');
+  let contentHTML;
+  if (!id) contentHTML = `<div class="share-report"><h1>No meeting specified</h1><p>This share link is missing a meeting ID.</p></div>`;
+  else {
+    const m = Storage.getMeeting(id);
+    if (!m) contentHTML = `<div class="share-report"><h1>Meeting not found</h1><p>The meeting may have been deleted, or this link was opened on a different browser/device (LocalStorage is device-specific).</p></div>`;
+    else contentHTML = `
+      <div class="share-report">
+        <h1>${escapeHtml(m.title || 'Untitled Meeting')}</h1>
+        <div class="report-meta">${formatDate(m.date)} · ${formatDuration(m.duration || 0)} · VINXA WEB</div>
+        <div class="report-section"><h2>Executive Summary</h2><p>${escapeHtml(m.summary || 'No summary available.')}</p></div>
+        <div class="report-section"><h2>Important Decisions</h2>${(m.decisions || []).length ? '<ul>' + m.decisions.map(d => `<li>${escapeHtml(d)}</li>`).join('') + '</ul>' : '<p>No decisions recorded.</p>'}</div>
+        <div class="report-section"><h2>Action Items</h2>${(m.actionItems || []).length ? '<ul>' + m.actionItems.map(a => `<li>${a.done ? '✅' : '⬜'} ${escapeHtml(a.text)}${a.owner ? ' — <strong>' + escapeHtml(a.owner) + '</strong>' : ''}</li>`).join('') + '</ul>' : '<p>No action items recorded.</p>'}</div>
+        <div class="report-section"><h2>Key Discussion Points</h2>${(m.keyPoints || []).length ? '<ul>' + m.keyPoints.map(k => `<li>${escapeHtml(k)}</li>`).join('') + '</ul>' : '<p>No key points recorded.</p>'}</div>
+        <div class="report-section"><h2>Highlights</h2>${(m.highlights || []).length ? '<ul>' + m.highlights.map(h => `<li>⏱️ ${formatDuration(h.time)} — ${escapeHtml(h.text)}</li>`).join('') + '</ul>' : '<p>No highlights recorded.</p>'}</div>
+      </div>`;
+  }
+  app.innerHTML = `
+    <div class="share-page">
+      <div class="no-print" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:12px">
+        <a href="#/" class="logo"><div class="logo-mark"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg></div><span>VINXA<span class="gradient-text">WEB</span></span></a>
+        <div class="flex gap-1"><button class="btn btn-secondary btn-sm" onclick="window.print()">Print / PDF</button><button class="btn btn-primary btn-sm" id="btnCopyLink">Copy Link</button></div>
+      </div>
+      ${contentHTML}
+      <p class="no-print" style="text-align:center;color:var(--text-muted);font-size:12px;margin-top:24px">This is a frontend-only preview link. For genuinely public links, a backend or external storage service is required.</p>
+    </div>`;
+  document.getElementById('btnCopyLink').addEventListener('click', () => copyToClipboard(window.location.href));
+}
+
+/* ============================================================
+   ROUTER — hash-based SPA navigation
+   ============================================================ */
+const ROUTES = {
+  '': { render: renderLanding, init: initLanding, chrome: false },
+  '/': { render: renderLanding, init: initLanding, chrome: false },
+  '/login': { render: renderLogin, init: initLogin, chrome: false },
+  '/signup': { render: renderSignup, init: initSignup, chrome: false },
+  '/forgot': { render: renderForgot, init: initForgot, chrome: false },
+  '/dashboard': { render: renderDashboard, init: initDashboard, chrome: true },
+  '/recording': { render: renderRecording, init: initRecording, chrome: true },
+  '/meetings': { render: renderMeetings, init: initMeetings, chrome: true },
+  '/notes': { render: renderNotes, init: initNotes, chrome: true },
+  '/highlights': { render: renderHighlightsPage, init: initHighlightsPage, chrome: true },
+  '/analytics': { render: renderAnalytics, init: initAnalytics, chrome: true },
+  '/settings': { render: renderSettings, init: initSettings, chrome: true },
+  '/share': { render: renderShare, init: initShare, chrome: false }
+};
+
+function router() {
+  const app = document.getElementById('app');
+  const hash = location.hash.replace(/^#/, '') || '/';
+  const path = hash.split('?')[0] || '/';
+  const route = ROUTES[path] || ROUTES['/'];
+
+  // Scroll to top on navigation (skip same-page anchor)
+  window.scrollTo(0, 0);
+  app.innerHTML = route.render();
+  if (route.chrome) {
+    // App-shell pages render their own wrapper via sidebarHTML + init fills mainContent.
+    // The sidebarHTML content was written into #app's innerHTML; run init.
+    route.init();
+  } else {
+    route.init();
+  }
+  // Handle landing page hash anchors like #/#features
+  const anchor = hash.split('#')[1];
+  if (path === '/' && anchor) {
+    const el = document.getElementById(anchor);
+    if (el) setTimeout(() => el.scrollIntoView({ behavior: 'smooth' }), 50);
+  }
+}
+
+window.addEventListener('hashchange', router);
+document.addEventListener('DOMContentLoaded', router);
+</script>
+</body>
+</html>
